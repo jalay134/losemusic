@@ -1644,6 +1644,9 @@ class PlaybackService : MediaLibraryService() {
             // Answer it before StreamChoice, the module race and a pending
             // upgrade can put another source back under the listener.
             if (dataSpec.uri.getQueryParameter(DIRECT_YOUTUBE_PARAMETER) == "1") {
+                if (!SourceRegistry.isYouTubeStreamingEnabled()) {
+                    throw java.io.IOException("YouTube streaming is disabled in Sources")
+                }
                 // Only while the listener is still holding the original. An
                 // upgrade asked for by hand unpins the track but leaves this
                 // item playing under the search — see [upgradeQualityNow] —
@@ -1675,6 +1678,9 @@ class PlaybackService : MediaLibraryService() {
                     dataSpec.uri.getQueryParameter(AutomixAnalysisSource.OPUS_QUERY_PARAMETER),
                 )
             ) {
+                if (!SourceRegistry.isYouTubeStreamingEnabled()) {
+                    throw java.io.IOException("YouTube streaming is disabled in Sources")
+                }
                 val streamUrl = try {
                     runBlocking(about) {
                         withTimeout(RESOLVE_TIMEOUT_MS) { StreamResolver.resolve(videoId) }
@@ -1803,6 +1809,9 @@ class PlaybackService : MediaLibraryService() {
             // something actually outranks YouTube; otherwise this is the
             // plain resolve every build before this one made.
             if (!SourceResolver.canSubstituteForYouTube()) {
+                if (!SourceRegistry.isYouTubeStreamingEnabled()) {
+                    throw java.io.IOException("YouTube streaming is disabled in Sources")
+                }
                 val streamUrl = try {
                     runBlocking(about) {
                         withTimeout(RESOLVE_TIMEOUT_MS) { StreamResolver.resolve(videoId) }
@@ -2698,7 +2707,8 @@ class PlaybackService : MediaLibraryService() {
         if (index !in 0 until activePlayer.mediaItemCount) return
         val item = activePlayer.currentMediaItem ?: return
         val song = item.toSong()
-        if (!song.canRevertToOriginal() ||
+        if (!SourceRegistry.isYouTubeStreamingEnabled() ||
+            !song.canRevertToOriginal() ||
             song.localUri != null ||
             OriginalVersion.isPinned(song.videoId)
         ) {
@@ -4335,6 +4345,7 @@ class PlaybackService : MediaLibraryService() {
         position: Long,
         error: PlaybackException,
     ): Boolean {
+        if (!SourceRegistry.isYouTubeStreamingEnabled()) return false
         val playbackUri = uri ?: return false
         // A track the listener picked from an addon is that addon's or nothing:
         // a YouTube Opus copy under it is a different, lesser recording they
@@ -5627,6 +5638,11 @@ class PlaybackService : MediaLibraryService() {
             .getOrNull()
         if (direct != null) return Resolved.Module(direct)
         val running = DirectSourceGate.stillLooking(videoId)
+        if (!SourceRegistry.isYouTubeStreamingEnabled()) {
+            val found = running?.await()
+            if (found != null) return Resolved.Module(found)
+            throw java.io.IOException("No enabled source could serve '${target.title}' (YouTube streaming is disabled)")
+        }
         TrackLog.d(
             "Laya",
             if (running != null) {
@@ -5706,7 +5722,11 @@ class PlaybackService : MediaLibraryService() {
         // that loses is handed to [QualityUpgrade] rather than dropped, and
         // handing over the search that just cost three attempts would only
         // schedule a fourth.
+        val youtubeEnabled = SourceRegistry.isYouTubeStreamingEnabled()
         if (StreamChoice.substitutesRefused(videoId)) {
+            if (!youtubeEnabled) {
+                throw java.io.IOException("No enabled source could serve '${target.title}' (YouTube streaming is disabled)")
+            }
             return Resolved.YouTube(StreamResolver.resolve(videoId))
         }
         if (DirectSourceGate.isActive()) return resolveDirect(videoId, target)
@@ -5722,6 +5742,34 @@ class PlaybackService : MediaLibraryService() {
         val late = CompletableDeferred<SourceStream?>()
         val lookup = scope.async(Dispatchers.IO + TrackLog.about(videoId)) {
             withTimeoutOrNull(SUBSTITUTE_TIMEOUT_MS) { SourceResolver.substituteForYouTube(target, late) }
+        }
+        if (!youtubeEnabled) {
+            val found = try {
+                lookup.await()
+            } catch (e: Throwable) {
+                late.cancel()
+                NerdStats.onLosslessRaceEnd(videoId)
+                throw e
+            }
+            if (found == null) {
+                late.cancel()
+                NerdStats.onLosslessRaceEnd(videoId)
+                throw java.io.IOException("No enabled source could serve '${target.title}' (YouTube streaming is disabled)")
+            }
+            if (StreamContainer.isManifest(found.url) || !found.belowRequest) {
+                late.cancel()
+                NerdStats.onLosslessRaceEnd(videoId)
+                return Resolved.Module(found)
+            }
+            val settled = QualityUpgrade.settledForLess(
+                mediaId = videoId,
+                target = target,
+                inFlight = late,
+                playing = found.format,
+                servedBy = found.sourceConfigId,
+            )
+            if (!settled) NerdStats.onLosslessRaceEnd(videoId)
+            return Resolved.Module(found)
         }
         // Started now rather than after the modules have had their say, and
         // wrapped rather than thrown from: it is awaited only on the paths

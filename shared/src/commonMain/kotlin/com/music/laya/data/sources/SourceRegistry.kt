@@ -156,7 +156,6 @@ object SourceRegistry {
             .filterNot { it.kind == SourceKind.MODULE }
             .map { config ->
                 when {
-                    config.kind == SourceKind.YOUTUBE && !config.enabled -> config.copy(enabled = true)
                     config.kind == SourceKind.JIOSAAVN && forceJioSaavnOff -> config.copy(enabled = false)
                     else -> config
                 }
@@ -316,18 +315,22 @@ object SourceRegistry {
     /**
      * Turns one source on or off.
      *
-     * YouTube is not switchable and silently ignores a request to disable it.
-     * It is the only source that can supply a home feed, radio or related
-     * tracks, and nothing else holds the full catalogue — switching it off
-     * doesn't even stop it being played, because a YouTube-queued track whose
-     * substitutes all miss still falls back to it. A switch that cannot honour
-     * its own off position is worse than no switch, so it isn't offered one:
-     * see [SourcesScreen][com.music.laya.ui.screens.SourcesScreen].
+     * Disabling [SourceKind.YOUTUBE] turns off YouTube audio streaming and
+     * fallback only; home feed, search, radio, lyrics, and other non-streaming
+     * features stay available.
      */
     fun setEnabled(configId: String, enabled: Boolean) {
-        if (!enabled && config(configId)?.kind == SourceKind.YOUTUBE) return
         publish(configs.value.map { if (it.id == configId) it.copy(enabled = enabled) else it })
     }
+
+    /**
+     * Whether YouTube Music streaming is enabled in Sources.
+     *
+     * Defaults to true when no YouTube entry is present yet (for example in
+     * tests that never called [init]).
+     */
+    fun isYouTubeStreamingEnabled(): Boolean =
+        configs.value.firstOrNull { it.kind == SourceKind.YOUTUBE }?.enabled ?: true
 
     /**
      * Puts the addons in [orderedIds], which is the order they will be asked in.

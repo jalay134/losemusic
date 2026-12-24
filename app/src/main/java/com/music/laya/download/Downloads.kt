@@ -12,6 +12,7 @@ import com.music.laya.data.model.Song
 import com.music.laya.data.settings.AppSettings
 import com.music.laya.data.YtMusicRepository
 import com.music.laya.data.settings.DownloadQuality
+import com.music.laya.data.sources.SourceRegistry
 import com.music.laya.data.sources.SourceResolver
 import com.music.laya.data.sources.SourceStream
 import com.music.laya.data.sources.StreamFormat
@@ -1225,6 +1226,9 @@ object Downloads {
 
     /** YouTube's own copy of [track] — the route when no source serves it. */
     private suspend fun youtubeRoute(track: Song, quality: DownloadQuality): Route {
+        if (!SourceRegistry.isYouTubeStreamingEnabled()) {
+            throw java.io.IOException("YouTube streaming is disabled in Sources")
+        }
         // MediaStore.Audio refuses audio/webm on affected Android versions.
         // Keep Opus for app-private downloads, but pin exported downloads to
         // AAC-in-MP4 for both the initial resolve and any mid-transfer retry.

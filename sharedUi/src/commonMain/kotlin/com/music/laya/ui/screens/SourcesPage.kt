@@ -166,19 +166,13 @@ fun SourcesPage(
                             },
                         )
                     },
-                    enabled = config.enabled || config.kind == SourceKind.YOUTUBE,
+                    enabled = config.enabled,
                     onClick = when {
                         config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> ({ editing = config })
                         else -> null
                     },
                     trailing = {
-                        if (config.kind == SourceKind.YOUTUBE) {
-                            Text(
-                                stringResource(Res.string.always_on),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        } else Row {
+                        Row {
                             if (config.isReorderable && addons.size > 1) {
                                 val at = addons.indexOfFirst { it.id == config.id }
                                 IconButton(onClick = { move(config, -1) }, enabled = at > 0, modifier = Modifier.size(36.dp)) {

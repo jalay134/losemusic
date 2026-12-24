@@ -649,6 +649,84 @@ class SourcesTest {
     }
 
     @Test
+    fun `YouTube streaming can be disabled and stays disabled across launches`() {
+        val disabledYouTube = SourceConfig(kind = SourceKind.YOUTUBE, enabled = false)
+        val afterInit = SourceRegistry.sourcesForInit(
+            listOf(disabledYouTube),
+            forceJioSaavnOff = false,
+        )
+        assertFalse(afterInit.single { it.kind == SourceKind.YOUTUBE }.enabled)
+
+        val previous = SourceRegistry.configs.value
+        try {
+            val jio = SourceConfig(kind = SourceKind.JIOSAAVN, enabled = true)
+            val yt = SourceConfig(kind = SourceKind.YOUTUBE, enabled = true)
+            SourceRegistry.configs.value = listOf(jio, yt)
+            assertTrue(SourceRegistry.isYouTubeStreamingEnabled())
+
+            SourceRegistry.setEnabled(yt.id, false)
+            assertFalse(SourceRegistry.isYouTubeStreamingEnabled())
+            assertFalse(SourceRegistry.config(yt.id)!!.enabled)
+            assertTrue(SourceRegistry.config(jio.id)!!.enabled)
+            assertEquals(listOf(jio.id), SourceRegistry.enabledConfigs(SourceRegistry.configs.value).map { it.id })
+        } finally {
+            SourceRegistry.configs.value = previous
+        }
+    }
+
+    @Test
+    fun `canSubstituteForYouTube stays true when YouTube is disabled and another source is enabled`() {
+        val previous = SourceRegistry.configs.value
+        val previousHost = SourceRegistry.host
+        try {
+            val host = object : com.music.laya.data.sources.SourcesHost {
+                override var storedSources: String? = null
+                override var jioSaavnOptInDone = true
+                override fun supports(kind: SourceKind): Boolean = true
+                override fun build(config: SourceConfig): MusicSource? =
+                    if (config.kind == SourceKind.JIOSAAVN) {
+                        object : MusicSource, SourceRegistry.ConfigBacked {
+                            override val config: SourceConfig = config
+                            override val configId: String = config.id
+                            override val kind: SourceKind = config.kind
+                            override val displayName: String = config.displayName
+                            override suspend fun health() = com.music.laya.data.sources.SourceHealth.Ok()
+                            override suspend fun search(
+                                query: String,
+                                limit: Int,
+                                waitForAll: Boolean,
+                                request: StreamRequest?,
+                            ): List<Song> = emptyList()
+                            override suspend fun stream(
+                                trackId: String,
+                                request: StreamRequest,
+                            ): SourceStream? = null
+                        }
+                    } else {
+                        null
+                    }
+            }
+            val jio = SourceConfig(kind = SourceKind.JIOSAAVN, enabled = true)
+            val yt = SourceConfig(kind = SourceKind.YOUTUBE, enabled = false)
+            host.storedSources = kotlinx.serialization.json.Json.encodeToString(
+                kotlinx.serialization.builtins.ListSerializer(SourceConfig.serializer()),
+                listOf(jio, yt),
+            )
+            SourceRegistry.init(host)
+            assertFalse(SourceRegistry.isYouTubeStreamingEnabled())
+            assertTrue(SourceResolver.canSubstituteForYouTube())
+            assertEquals(listOf(jio.id), SourceResolver.directSources().map { it.configId })
+
+            SourceRegistry.setEnabled(jio.id, false)
+            assertFalse(SourceResolver.canSubstituteForYouTube())
+            assertTrue(SourceResolver.directSources().isEmpty())
+        } finally {
+            SourceRegistry.configs.value = previous
+            SourceRegistry.host = previousHost
+        }
+    }
+
+    @Test
     fun `JioSaavn upgrades a parameterized 96kbps CDN URL without losing its query`() {
         val url = "https://aac.saavncdn.com/871/song_96.mp4?Expires=123&Signature=abc"
 

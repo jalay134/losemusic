@@ -4,6 +4,7 @@ import com.music.laya.data.DebugLog as Log
 import com.music.laya.data.Http
 import com.music.laya.data.innertube.PlayerClient
 import com.music.laya.data.innertube.StreamResolver
+import com.music.laya.data.sources.SourceRegistry
 import com.music.laya.data.sources.StreamFormat
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -101,6 +102,9 @@ object Downloader {
                 if (reresolved) error("Download refused after ${position}B (HTTP ${response.code})")
                 reresolved = true
                 Log.w(TAG, "re-resolving $videoId after HTTP ${response.code} at $position")
+                if (!SourceRegistry.isYouTubeStreamingEnabled()) {
+                    throw java.io.IOException("YouTube streaming is disabled in Sources")
+                }
                 url = StreamResolver.resolveForDownload(videoId, maxKbps, requireM4a).url
                 // Resolving again re-runs the whole client walk, and a
                 // different client can answer with a different format. Resuming

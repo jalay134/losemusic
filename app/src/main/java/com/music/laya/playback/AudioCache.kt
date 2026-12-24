@@ -1403,7 +1403,8 @@ object AudioCache {
                 // source has been pinned and every writer now resolves to it.
                 // Never a manifest's bytes: a progressive fetch would cache the
                 // XML as if it were audio, and DASH caches its own segments.
-                val cacheBytes = (!substitutable || warmed != null) && !pinnedToYouTube &&
+                val youtubeAllowed = SourceRegistry.isYouTubeStreamingEnabled()
+                val cacheBytes = (warmed != null || (youtubeAllowed && !substitutable)) && !pinnedToYouTube &&
                     warmed?.let { StreamContainer.isManifest(it.url) } != true &&
                     // Direct Source Stream plays a YouTube-filled entry past the
                     // cache (see [skipsCacheForDirect]); a source's bytes written
@@ -1416,17 +1417,19 @@ object AudioCache {
                         fetchWhole(next)
                     }
                 }
-                launch {
-                    delay(PREFETCH_DELAY_MS)
-                    for (id in videoIds.take(QUEUE_LOOKAHEAD + 1).let { if (cacheBytes) it.drop(1) else it }) {
-                        // A track already pinned to another source has no use
-                        // for a YouTube URL: nothing will ask for one, and
-                        // minting it spends a client walk to fill a cache entry
-                        // that is never read.
-                        if (id == next && warmed != null) continue
-                        runCatching { StreamResolver.resolve(id) }
-                            .onFailure { TrackLog.d(TAG, "queue warm-up skipped $id: ${it.message}", about = id) }
-                        delay(QUEUE_RESOLVE_STAGGER_MS)
+                if (youtubeAllowed) {
+                    launch {
+                        delay(PREFETCH_DELAY_MS)
+                        for (id in videoIds.take(QUEUE_LOOKAHEAD + 1).let { if (cacheBytes) it.drop(1) else it }) {
+                            // A track already pinned to another source has no use
+                            // for a YouTube URL: nothing will ask for one, and
+                            // minting it spends a client walk to fill a cache entry
+                            // that is never read.
+                            if (id == next && warmed != null) continue
+                            runCatching { StreamResolver.resolve(id) }
+                                .onFailure { TrackLog.d(TAG, "queue warm-up skipped $id: ${it.message}", about = id) }
+                            delay(QUEUE_RESOLVE_STAGGER_MS)
+                        }
                     }
                 }
             }.also { it.invokeOnCompletion { lookupDone() } }
@@ -1781,6 +1784,7 @@ object AudioCache {
     }
 
     fun requestAnalysisHead(uri: Uri) {
+        if (!SourceRegistry.isYouTubeStreamingEnabled()) return
         // Each of these gates used to stop a head dead with nothing in the
         // log to show for it: an unwired cache or upstream looked from the
         // outside exactly like a network that refuses everything.

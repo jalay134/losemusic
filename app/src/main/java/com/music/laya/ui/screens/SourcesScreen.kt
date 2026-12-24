@@ -286,22 +286,16 @@ fun SourcesScreen(
                             config.kind.needsServer && config.id != SourceRegistry.NIGHTLY_ID -> ({ onEditSource(config) })
                             else -> null
                         },
-                        // YouTube gets no switch at all — see
-                        // [SourceRegistry.setEnabled] for why one would be a lie.
-                        onToggle = if (config.kind == SourceKind.YOUTUBE) {
-                            null
-                        } else {
-                            ({ enabled ->
-                                if (config.kind == SourceKind.JIOSAAVN && enabled && !config.enabled) {
-                                    onConfirmJioSaavn()
-                                } else {
-                                    SourceRegistry.setEnabled(config.id, enabled)
-                                    if (config.kind.isLossless) {
-                                        LosslessSource.toggled(enabled, LosslessSource.providerFor(config.kind))
-                                            ?.let { verifying = it to config.id }
-                                    }
+                        onToggle = { enabled ->
+                            if (config.kind == SourceKind.JIOSAAVN && enabled && !config.enabled) {
+                                onConfirmJioSaavn()
+                            } else {
+                                SourceRegistry.setEnabled(config.id, enabled)
+                                if (config.kind.isLossless) {
+                                    LosslessSource.toggled(enabled, LosslessSource.providerFor(config.kind))
+                                        ?.let { verifying = it to config.id }
                                 }
-                            })
+                            }
                         },
                         handle = handle,
                     )
@@ -937,6 +931,7 @@ private fun AudioQuality.localizedLabel(): String = stringResource(
 @Composable
 private fun SourceConfig.statusLine(health: SourceHealth?): String = when {
     !isComplete -> stringResource(R.string.source_setup_required)
+    kind == SourceKind.YOUTUBE && !enabled -> stringResource(R.string.youtube_streaming_disabled)
     kind == SourceKind.JIOSAAVN -> stringResource(R.string.jiosaavn_mismatch_warning)
     health is SourceHealth.Ok -> listOfNotNull(
         health.detail,

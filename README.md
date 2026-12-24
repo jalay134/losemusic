@@ -3,24 +3,23 @@
 <br/>
 <br/>
 
-<img src="Logo.png" alt="Laya app icon" width="200" />
+<img src="assets/losemusic_icon.png" alt="LoseMusic app icon" width="180" />
 
-# Laya
+# LoseMusic
 
 ### Lossless Music Streaming & Download App — Hi-Res FLAC, Word-Synced Lyrics, Every Device
 
-**Laya** is a free, open-source, ad-free **lossless music streaming and download app** and **YouTube Music client**. It streams and downloads **Hi-Res lossless audio (FLAC / ALAC, 24-bit)** from YouTube Music, Tidal and Qobuz, plays your Spotify playlists, shows **word-synced lyrics**, and runs on **Android, iPhone, Windows, macOS, Linux, Android TV and Wear OS** from a single Kotlin Multiplatform codebase.
+**LoseMusic** (based on [impin2rex/Laya](https://github.com/impin2rex/Laya)) is a free, open-source, ad-free **lossless music streaming and download app**. This fork keeps every feature unchanged and adds a **toggle switch in Sources to disable YouTube streaming** whenever you want to stream exclusively from your other configured sources (addons, Tidal, Qobuz, JioSaavn, WebDAV/SMB).
 
 <br/>
 
-[![Latest release](https://img.shields.io/github/v/release/impin2rex/Laya?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/releases)
-[![License](https://img.shields.io/github/license/impin2rex/Laya?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/blob/main/LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/impin2rex/Laya/total?style=for-the-badge&labelColor=0d1117)](https://github.com/impin2rex/Laya/releases)
-[![Reddit](https://img.shields.io/badge/Reddit-r%2FLayaMusic-FF4500?style=for-the-badge&logo=reddit&logoColor=white&labelColor=0d1117)](https://www.reddit.com/r/LayaMusic)
+[![Latest release](https://img.shields.io/github/v/release/jalay134/losemusic?style=for-the-badge&labelColor=0d1117)](https://github.com/jalay134/losemusic/releases)
+[![License](https://img.shields.io/github/license/jalay134/losemusic?style=for-the-badge&labelColor=0d1117)](https://github.com/jalay134/losemusic/blob/main/LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/jalay134/losemusic/total?style=for-the-badge&labelColor=0d1117)](https://github.com/jalay134/losemusic/releases)
 
 <br/>
 
-[**Screenshots**](#screenshots) · [**Features**](#features) · [**Download**](#download) · [**iPhone**](#install-on-iphone-with-sidestore) · [**FAQ**](#faq) · [**Community**](https://www.reddit.com/r/LayaMusic) · [**Disclaimer**](#disclaimer)
+[**Screenshots**](#screenshots) · [**Features**](#features) · [**Download**](#download) · [**FAQ**](#faq) · [**Disclaimer**](#disclaimer)
 
 <br/>
 
@@ -28,13 +27,13 @@
 </div>
 
 > [!IMPORTANT]
-> Laya is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
+> LoseMusic is not affiliated with, endorsed by, or connected to YouTube or Google in any way. Use it at your own discretion.
 
 ---
 
 <div align="center">
 
-<img src="Banner.png" alt="Laya — free open-source lossless music streaming and download app" width="100%" />
+<img src="Banner.png" alt="LoseMusic — free open-source lossless music streaming and download app" width="100%" />
 
 <h1><a id="screenshots"></a>Screenshots</h1>
 

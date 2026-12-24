@@ -170,11 +170,11 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.dev.laya.tv"
-            resValue("string", "app_name", "Laya TV")
+            resValue("string", "app_name", "LoseMusic TV")
         }
         create("prod") {
             dimension = "env"
-            resValue("string", "app_name", "Laya TV")
+            resValue("string", "app_name", "LoseMusic TV")
         }
     }
 

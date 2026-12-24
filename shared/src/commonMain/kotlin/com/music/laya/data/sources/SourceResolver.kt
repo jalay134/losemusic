@@ -282,9 +282,9 @@ object SourceResolver {
         // is another recording and can be a wrong song altogether.
         if (target.title.isBlank() || target.isVideo) return null
         val active = SourceRegistry.activeForPlayback()
-        val youtube = active.firstOrNull { it.kind == SourceKind.YOUTUBE } ?: return null
+        val youtubeId = active.firstOrNull { it.kind == SourceKind.YOUTUBE }?.configId
         val request = requestForNow()
-        val (source, stream) = bestAcross(rankedAbove(youtube.configId, active), target, request, late = late)
+        val (source, stream) = bestAcross(rankedAbove(youtubeId.orEmpty(), active), target, request, late = late)
             ?: return null
         // Says what was found, not what the caller will do with it. This
         // line used to read "substituted" unconditionally, including for
@@ -306,8 +306,8 @@ object SourceResolver {
      */
     fun directSources(): List<MusicSource> {
         val active = SourceRegistry.activeForPlayback()
-        val youtube = active.firstOrNull { it.kind == SourceKind.YOUTUBE } ?: return emptyList()
-        return rankedAbove(youtube.configId, active)
+        val youtubeId = active.firstOrNull { it.kind == SourceKind.YOUTUBE }?.configId
+        return rankedAbove(youtubeId.orEmpty(), active)
     }
 
     /**
@@ -471,8 +471,8 @@ object SourceResolver {
     ): SourceStream? {
         if (target.title.isBlank() || target.isVideo) return null
         val active = SourceRegistry.activeForPlayback()
-        val youtube = active.firstOrNull { it.kind == SourceKind.YOUTUBE } ?: return null
-        val ranked = rankedAbove(youtube.configId, active)
+        val youtubeId = active.firstOrNull { it.kind == SourceKind.YOUTUBE }?.configId
+        val ranked = rankedAbove(youtubeId.orEmpty(), active)
         val request = requestForNow()
         val losslessRanked = request is StreamRequest.Lossless && ranked.any { it.kind.canServeLossless }
         // [patient] is the next track in the queue: there is a whole track's
@@ -565,7 +565,7 @@ object SourceResolver {
         if (target.title.isBlank() || target.durationSec == null || target.isVideo) return null
         val request = requestForNow()
         val active = SourceRegistry.activeForPlayback()
-        val youtube = active.firstOrNull { it.kind == SourceKind.YOUTUBE } ?: return null
+        val youtubeId = active.firstOrNull { it.kind == SourceKind.YOUTUBE }?.configId
         // Every source gets asked, whether or not it can serve lossless, and
         // they are asked at once.
         //
@@ -595,7 +595,7 @@ object SourceResolver {
         // and the seam then landed mid-song rather than near its start. Raced,
         // the same swap happens inside a second.
         val (source, chosen) = bestAcross(
-            rankedAbove(youtube.configId, active).filterNot { it.configId == servedBy },
+            rankedAbove(youtubeId.orEmpty(), active).filterNot { it.configId == servedBy },
             target,
             request,
             waitForAll = true,
@@ -923,8 +923,15 @@ object SourceResolver {
      * [AudioCache][com.music.laya.playback.AudioCache] decide how to treat
      * a YouTube id before anyone has asked a source for it.
      */
-    fun canSubstituteForYouTube(): Boolean =
-        SourceRegistry.activeForPlayback().indexOfFirst { it.kind == SourceKind.YOUTUBE } > 0
+    fun canSubstituteForYouTube(): Boolean {
+        val active = SourceRegistry.activeForPlayback()
+        val youtubeIndex = active.indexOfFirst { it.kind == SourceKind.YOUTUBE }
+        return if (youtubeIndex < 0) {
+            !SourceRegistry.isYouTubeStreamingEnabled() && active.isNotEmpty()
+        } else {
+            youtubeIndex > 0
+        }
+    }
 
     /**
      * The sources ranked above [configId], in order.

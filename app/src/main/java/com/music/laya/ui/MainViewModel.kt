@@ -2753,7 +2753,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     return@runCatching
                 }
                 // Disabled, or hasn't got it: the tap path falls back to
-                // YouTube, so that is what is worth having ready.
+                // YouTube when YouTube streaming is enabled.
+                if (!SourceRegistry.isYouTubeStreamingEnabled()) return@runCatching
                 StreamResolver.resolve(audio.videoId)
             }
         }

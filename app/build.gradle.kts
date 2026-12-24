@@ -147,7 +147,7 @@ android {
         create("dev") {
             dimension = "env"
             applicationId = "com.dev.laya"
-            resValue("string", "app_name", "Laya Dev")
+            resValue("string", "app_name", "LoseMusic Dev")
         }
         create("prod") {
             dimension = "env"
