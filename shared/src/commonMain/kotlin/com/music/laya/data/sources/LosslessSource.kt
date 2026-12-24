@@ -71,12 +71,16 @@ class LosslessSource(
         }
 
         /**
-         * The switch is the only control, on every platform: turning it on always verifies afresh (the old session
-         * is dropped first), turning it off drops the session. Returns the provider to verify, or null.
+         * Preserves a still-valid session when toggled off or back on, so the listener
+         * only has to re-verify once the broker session is actually missing or expired.
+         * Returns the provider to verify, or null when a usable session is already held.
          */
         fun toggled(on: Boolean, provider: LosslessProvider): LosslessProvider? {
+            if (!on) return null
+            provider.session.clearExpired()
+            if (provider.session.hasUsableSession()) return null
             provider.session.forget()
-            return provider.takeIf { on }
+            return provider
         }
 
         /** [provider]'s session losses, starting with one already standing when collection begins. */

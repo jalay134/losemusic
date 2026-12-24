@@ -317,10 +317,22 @@ class LosslessExpiryTest {
     }
 
     @Test
-    fun `turning a source on drops the old session so it verifies again`() {
+    fun `turning a source on keeps a valid session without re-verifying`() {
         store["zarz_session_qobuz-web"] = record(future)
         LosslessProvider.Qobuz.session.reload()
         assertTrue(LosslessProvider.Qobuz.session.verified.value)
+
+        val toVerify = LosslessSource.toggled(on = true, LosslessProvider.Qobuz)
+
+        assertEquals(null, toVerify)
+        assertTrue(LosslessProvider.Qobuz.session.verified.value)
+        assertFalse(LosslessProvider.Qobuz.session.expired.value)
+    }
+
+    @Test
+    fun `turning a source on with an expired session asks to verify again`() {
+        store["zarz_session_qobuz-web"] = record(past)
+        LosslessProvider.Qobuz.session.reload()
 
         val toVerify = LosslessSource.toggled(on = true, LosslessProvider.Qobuz)
 
@@ -330,11 +342,11 @@ class LosslessExpiryTest {
     }
 
     @Test
-    fun `turning a source off drops its session and asks for nothing`() {
+    fun `turning a source off keeps its valid session and asks for nothing`() {
         store["zarz_session_qobuz-web"] = record(future)
         LosslessProvider.Qobuz.session.reload()
 
         assertEquals(null, LosslessSource.toggled(on = false, LosslessProvider.Qobuz))
-        assertFalse(LosslessProvider.Qobuz.session.verified.value)
+        assertTrue(LosslessProvider.Qobuz.session.verified.value)
     }
 }

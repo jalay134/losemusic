@@ -180,6 +180,14 @@ class ZarzSession(
         if (_verified.value) _expired.value = false
     }
 
+    /** Whether a non-expired session is currently held locally. */
+    fun hasUsableSession(): Boolean = record.usable(Clock.System.now())
+
+    /** Clears the expired banner/notice flag without discarding a held session. */
+    fun clearExpired() {
+        _expired.value = false
+    }
+
     /** Drops the session by hand (the switch): no [lost] report, and no longer [expired]. */
     fun forget() {
         _expired.value = false
@@ -339,7 +347,7 @@ class ZarzSession(
     private suspend fun refresh(onlyIfDue: Boolean): Boolean = mutex.withLock {
         val now = Clock.System.now()
         val expiry = record.expiry() ?: return@withLock false
-        if (!record.usable(now) || (onlyIfDue && expiry - now > 1.hours)) return@withLock false
+        if (!record.usable(now) || (onlyIfDue && expiry - now > 2.hours)) return@withLock false
         val text = buildJsonObject { put("install_id", record.installId) }.toString()
         runCatching {
             val signed = signedHeaders(record, "POST", "/v2/session/refresh", text, now.toEpochMilliseconds(), randomHex(12))

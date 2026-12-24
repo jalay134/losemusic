@@ -152,7 +152,7 @@ fun SourcesPage(
                             if (config.kind.isLossless) {
                                 val qobuz = config.kind == SourceKind.QOBUZ
                                 when {
-                                    config.enabled && (if (qobuz) qobuzVerified else tidalVerified) -> SourceHealth.Ok(
+                                    (if (qobuz) qobuzVerified else tidalVerified) -> SourceHealth.Ok(
                                         (if (qobuz) qobuzUntil else tidalUntil)
                                             ?.let { stringResource(Res.string.lossless_verified_until, com.music.laya.platform.localDateTime(it)) }
                                             ?: stringResource(Res.string.lossless_verified),

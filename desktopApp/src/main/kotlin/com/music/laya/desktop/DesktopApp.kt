@@ -8057,7 +8057,7 @@ private fun DesktopSettingsScreen(
                             config = config,
                             status = if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
                                 when {
-                                    config.enabled && losslessVerified[config.kind] == true ->
+                                    losslessVerified[config.kind] == true ->
                                         (losslessUntil[config.kind]?.let { until ->
                                             val at = com.music.laya.platform.localDateTime(until)
                                             DesktopStrings.format("lossless_verified_until", at, fallback = "Verified · until $at")
@@ -8079,7 +8079,11 @@ private fun DesktopSettingsScreen(
                                 {
                                     onSourceEnabledChange(config, it)
                                     if (config.kind == DesktopSourceKind.TIDAL || config.kind == DesktopSourceKind.QOBUZ) {
-                                        if (it) verifyLossless(config) else DesktopLossless.provider(config.kind).session.forget()
+                                        val provider = DesktopLossless.provider(config.kind)
+                                        if (it) {
+                                            provider.session.clearExpired()
+                                            if (!provider.session.hasUsableSession()) verifyLossless(config)
+                                        }
                                     }
                                 }
                             },
