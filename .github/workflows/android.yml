@@ -5,6 +5,13 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-prod-release:
     runs-on: ubuntu-latest
@@ -13,14 +20,26 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Set up JDK 17
+    - name: Set up JDK 21
       uses: actions/setup-java@v4
       with:
-        java-version: '17'
+        java-version: '21'
         distribution: 'temurin'
         cache: gradle
 
+    - name: Setup Android SDK Platform 37 compatibility link
+      run: |
+        yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "ndk;27.0.12077973" || true
+        if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+          ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+        fi
+
     - name: Setup Secrets (Keystore & local.properties)
+      env:
+        KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       run: |
         echo "LASTFM_API_KEY=${{ secrets.LASTFM_API_KEY }}" > local.properties
         echo "LASTFM_SECRET=${{ secrets.LASTFM_SECRET }}" >> local.properties
@@ -30,31 +49,67 @@ jobs:
         echo "NIGHTLY_URL=${{ secrets.NIGHTLY_URL }}" >> local.properties
         echo "NIGHTLY_TOKEN=${{ secrets.NIGHTLY_TOKEN }}" >> local.properties
         echo "NIGHTLY_UA=${{ vars.NIGHTLY_UA }}" >> local.properties
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > laya-release.jks
-        {
-          echo "storeFile=laya-release.jks"
-          echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
-          echo "keyAlias=${{ secrets.KEY_ALIAS }}"
-          echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
-        } > keystore.properties
+        if [ -n "$KEYSTORE_BASE64" ]; then
+          echo "$KEYSTORE_BASE64" | base64 -d > losemusic-release.jks
+          {
+            echo "storeFile=losemusic-release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+        else
+          keytool -genkeypair -v -keystore losemusic-release.jks -alias losemusic \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass losemusic -keypass losemusic \
+            -dname "CN=LoseMusic, O=LoseMusic, C=US"
+          printf 'storeFile=losemusic-release.jks\nstorePassword=losemusic\nkeyAlias=losemusic\nkeyPassword=losemusic\n' > keystore.properties
+        fi
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
     - name: Build Signed Prod Release APK
-      run: ./gradlew assembleProdRelease
+      run: ./gradlew :app:assembleProdRelease --configure-on-demand
+
+    - name: Prepare Release APKs
+      run: |
+        mkdir -p release-apks
+        cp app/build/outputs/apk/prod/release/app-prod-universal-release.apk release-apks/LoseMusic-1.10.1-universal.apk
+        cp app/build/outputs/apk/prod/release/app-prod-arm64-v8a-release.apk release-apks/LoseMusic-1.10.1-arm64-v8a.apk
+        cp app/build/outputs/apk/prod/release/app-prod-armeabi-v7a-release.apk release-apks/LoseMusic-1.10.1-armeabi-v7a.apk
+        cp app/build/outputs/apk/prod/release/app-prod-x86_64-release.apk release-apks/LoseMusic-1.10.1-x86_64.apk
+        cp wearos/build/outputs/apk/prod/release/LayaWear-prod-release.apk release-apks/LoseMusic-WearOS-1.10.1.apk
+        ls -lh release-apks/
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: laya-prod-release-signed
-        path: app/build/outputs/apk/prod/release/*.apk
+        name: losemusic-prod-release-signed
+        path: release-apks/*.apk
 
-    # Built by the same assembleProdRelease, with the same key. The watch app
-    # only pairs with a phone app signed by the same key, so a prod watch APK
-    # for these phone builds can only come from here, never a local build.
-    - name: Upload Wear OS APK Artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: laya-wear-prod-release-signed
-        path: wearos/build/outputs/apk/prod/release/*.apk
+    - name: Publish GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="v1.10.1-losemusic"
+        gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+        {
+          echo "LoseMusic Android release (forked from impin2rex/Laya)."
+          echo ""
+          echo "### Changes"
+          echo "- Rebranded app name, launcher/adaptive/monochrome icons, notification icon, and share-card/replay branding to **LoseMusic**."
+          echo "- Added a toggle switch in **Sources** to disable YouTube Music streaming (enabled by default, persists across restarts). Non-streaming features and other sources (addons, Tidal, Qobuz, JioSaavn, WebDAV/SMB) remain unchanged."
+          echo ""
+          echo "### Which APK to Download"
+          echo "- \`LoseMusic-1.10.1-arm64-v8a.apk\` — recommended for most modern Android phones."
+          echo "- \`LoseMusic-1.10.1-universal.apk\` — works on all Android devices."
+          echo "- \`LoseMusic-1.10.1-armeabi-v7a.apk\` — older 32-bit Android phones."
+          echo "- \`LoseMusic-1.10.1-x86_64.apk\` — x86_64 devices/emulators."
+          echo "- \`LoseMusic-WearOS-1.10.1.apk\` — Wear OS companion app (also bundled inside the phone APKs)."
+          echo ""
+          echo "*Note: Signed with a repository/fallback release key (not upstream Laya's key). Uninstall any official Laya app first if Android reports a signature mismatch.*"
+        } > /tmp/release-notes.md
+        gh release create "$TAG" --target "${{ github.sha }}" \
+          --title "LoseMusic 1.10.1" \
+          --notes-file /tmp/release-notes.md \
+          release-apks/*.apk
