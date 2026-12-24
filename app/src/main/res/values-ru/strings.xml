@@ -1519,4 +1519,5 @@
     <string name="tile_playback">Воспроизвести или пауза</string>
     <string name="tile_playing">Играет</string>
     <string name="tile_paused">На паузе</string>
+    <string name="youtube_streaming_disabled">Streaming off · Home, search and other features stay on</string>
 </resources>

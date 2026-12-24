@@ -8,7 +8,7 @@
   "apps": [
     {
       "name": "LoseMusic",
-      "bundleIdentifier": "com.music.laya",
+      "bundleIdentifier": "com.losemusic.app",
       "developerName": "jalay134",
       "subtitle": "Lossless music streaming & download app",
       "localizedDescription": "LoseMusic is an open-source lossless music player with an optional toggle to disable YouTube streaming in Sources.",

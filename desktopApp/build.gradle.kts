@@ -722,9 +722,9 @@ compose.desktop {
 
             macOS {
                 iconFile.set(project.file("packaging/icons/AppIcon.icns"))
-                bundleID = "com.music.laya"
+                bundleID = "com.losemusic.app"
                 appCategory = "public.app-category.music"
-                dockName = "Laya"
+                dockName = "LoseMusic"
                 infoPlist {
                     extraKeysRawXml = """
                         <key>NSRequiresAquaSystemAppearance</key>

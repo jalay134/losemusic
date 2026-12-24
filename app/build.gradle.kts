@@ -74,7 +74,7 @@ android {
     // InnerTubeX's AAR requires compiling against 37; targetSdk (runtime behaviour) stays 36.
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.music.laya"
+        applicationId = "com.losemusic.app"
         // 26 keeps reach wide; real-time blur (RenderEffect) kicks in on API 31+,
         // Haze falls back to a translucent scrim below that.
         minSdk = 26
@@ -146,7 +146,7 @@ android {
     productFlavors {
         create("dev") {
             dimension = "env"
-            applicationId = "com.dev.laya"
+            applicationId = "com.dev.losemusic"
             resValue("string", "app_name", "LoseMusic Dev")
         }
         create("prod") {

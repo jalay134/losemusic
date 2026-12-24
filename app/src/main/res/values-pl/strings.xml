@@ -1524,4 +1524,5 @@
     <string name="tile_playback">Odtwórz lub wstrzymaj</string>
     <string name="tile_playing">Odtwarzanie</string>
     <string name="tile_paused">Wstrzymano</string>
+    <string name="youtube_streaming_disabled">Streaming off · Home, search and other features stay on</string>
 </resources>

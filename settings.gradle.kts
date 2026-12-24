@@ -15,7 +15,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "LoseMusic"
+rootProject.name = "Laya"
 include(":shared")
 include(":sharedUi")
 include(":desktopUi")

@@ -173,6 +173,7 @@ jobs:
   macos:
     name: macOS · dmg, pkg, zip (${{ matrix.arch }})
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: macos-15
@@ -438,8 +439,8 @@ jobs:
 
   release:
     name: Publish
-    if: always()
-    needs: [linux, windows, macos, android, ios]
+    if: always() && github.ref_type == 'tag'
+    needs: [linux, windows, macos, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -448,17 +449,40 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - run: ls -lh dist
-
-      # The desktop updater installs nothing whose hash is not listed here (DesktopUpdater).
       - name: Checksums
         run: |
+          mkdir -p dist
           cd dist
-          sha256sum -- * > SHA256SUMS
-          cat SHA256SUMS
+          ls -lh
+          if [ -n "$(ls -A)" ]; then
+            sha256sum -- * > SHA256SUMS
+            cat SHA256SUMS
+          else
+            echo "No artifacts built!" && exit 1
+          fi
 
       - name: Publish the release
-        if: always() && github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: LoseMusic ${{ github.ref_name }}
+          draft: false
+          files: dist/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish-ios:
+    name: Publish iOS
+    if: success() && github.ref_type == 'tag'
+    needs: [ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-artifacts
+          path: dist
+
+      - name: Attach IPA to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
