@@ -68,48 +68,56 @@ jobs:
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
 
-    - name: Build Signed Prod Release APK
-      run: ./gradlew :app:assembleProdRelease --configure-on-demand
+    - name: Build Signed Phone, TV, and Wear OS APKs
+      run: ./gradlew :app:assembleProdRelease :tv:assembleProdRelease :wearos:assembleProdRelease --configure-on-demand
 
     - name: Prepare Release APKs
       run: |
+        v=$(grep -oP 'extra\["layaVersionName"\]\s*=\s*"\K[^"]+' build.gradle.kts)
         mkdir -p release-apks
-        cp app/build/outputs/apk/prod/release/app-prod-universal-release.apk release-apks/LoseMusic-1.10.1-universal.apk
-        cp app/build/outputs/apk/prod/release/app-prod-arm64-v8a-release.apk release-apks/LoseMusic-1.10.1-arm64-v8a.apk
-        cp app/build/outputs/apk/prod/release/app-prod-armeabi-v7a-release.apk release-apks/LoseMusic-1.10.1-armeabi-v7a.apk
-        cp app/build/outputs/apk/prod/release/app-prod-x86_64-release.apk release-apks/LoseMusic-1.10.1-x86_64.apk
-        cp wearos/build/outputs/apk/prod/release/LayaWear-prod-release.apk release-apks/LoseMusic-WearOS-1.10.1.apk
+        for f in app/build/outputs/apk/prod/release/app-prod-*-release.apk; do
+          abi=$(basename "$f" | sed -E 's/^app-prod-(.*)-release\.apk$/\1/')
+          cp "$f" "release-apks/LoseMusic-$v-android-$abi.apk"
+        done
+        for f in tv/build/outputs/apk/prod/release/tv-prod-*-release.apk; do
+          abi=$(basename "$f" | sed -E 's/^tv-prod-(.*)-release\.apk$/\1/')
+          cp "$f" "release-apks/LoseMusic-$v-android-tv-$abi.apk"
+        done
+        cp wearos/build/outputs/apk/prod/release/*.apk "release-apks/LoseMusic-$v-wear-os.apk"
         ls -lh release-apks/
 
     - name: Upload APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: losemusic-prod-release-signed
+        name: losemusic-android-release-signed
         path: release-apks/*.apk
 
-    - name: Publish GitHub Release
+    - name: Publish APKs to GitHub Release
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        TAG="v1.10.1-losemusic"
-        gh release delete "$TAG" -y --cleanup-tag 2>/dev/null || true
+        v=$(grep -oP 'extra\["layaVersionName"\]\s*=\s*"\K[^"]+' build.gradle.kts)
+        TAG="v$v"
         {
-          echo "LoseMusic Android release (forked from impin2rex/Laya)."
+          echo "LoseMusic $v release."
           echo ""
           echo "### Changes"
-          echo "- Rebranded app name, launcher/adaptive/monochrome icons, notification icon, and share-card/replay branding to **LoseMusic**."
-          echo "- Added a toggle switch in **Sources** to disable YouTube Music streaming (enabled by default, persists across restarts). Non-streaming features and other sources (addons, Tidal, Qobuz, JioSaavn, WebDAV/SMB) remain unchanged."
+          echo "- Rebranded app name, launcher/adaptive/monochrome icons, notification icon, updater links, and share/replay branding to **LoseMusic**."
+          echo "- Added a toggle switch in **Sources** to disable YouTube Music streaming (enabled by default, persists across restarts). All other sources and non-streaming features remain unchanged."
+          echo "- Removed redirects to upstream Laya; in-app updates now point to \`jalay134/losemusic\`."
           echo ""
-          echo "### Which APK to Download"
-          echo "- \`LoseMusic-1.10.1-arm64-v8a.apk\` — recommended for most modern Android phones."
-          echo "- \`LoseMusic-1.10.1-universal.apk\` — works on all Android devices."
-          echo "- \`LoseMusic-1.10.1-armeabi-v7a.apk\` — older 32-bit Android phones."
-          echo "- \`LoseMusic-1.10.1-x86_64.apk\` — x86_64 devices/emulators."
-          echo "- \`LoseMusic-WearOS-1.10.1.apk\` — Wear OS companion app (also bundled inside the phone APKs)."
+          echo "### Downloads"
+          echo "- **Android Phone:** \`LoseMusic-$v-android-arm64-v8a.apk\` (most modern phones) or \`LoseMusic-$v-android-universal.apk\` (all devices)"
+          echo "- **Android TV:** \`LoseMusic-$v-android-tv-universal.apk\` (or split ABI)"
+          echo "- **Wear OS:** \`LoseMusic-$v-wear-os.apk\` (also bundled in phone APKs)"
           echo ""
-          echo "*Note: Signed with a repository/fallback release key (not upstream Laya's key). Uninstall any official Laya app first if Android reports a signature mismatch.*"
+          echo "*Note: Signed with this repository's release key (different from upstream Laya). Uninstall any official Laya app first if Android reports a signature mismatch.*"
         } > /tmp/release-notes.md
-        gh release create "$TAG" --target "${{ github.sha }}" \
-          --title "LoseMusic 1.10.1" \
-          --notes-file /tmp/release-notes.md \
-          release-apks/*.apk
+        if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release upload "$TAG" release-apks/*.apk --clobber
+        else
+          gh release create "$TAG" --target "${{ github.sha }}" \
+            --title "LoseMusic $v" \
+            --notes-file /tmp/release-notes.md \
+            release-apks/*.apk
+        fi

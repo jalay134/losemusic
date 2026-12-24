@@ -2009,23 +2009,19 @@ fun SettingsScreen(
         if (searchQuery.isBlank()) {
         Text(
             text = buildAnnotatedString {
-                append("laya $version  ")
+                append("LoseMusic $version  ")
                 val linkStyles = TextLinkStyles(
                     style = SpanStyle(
                         color = MaterialTheme.colorScheme.primary,
                         textDecoration = TextDecoration.Underline,
                     ),
                 )
-                withLink(LinkAnnotation.Url("https://github.com/impin2rex/Laya", linkStyles)) {
+                withLink(LinkAnnotation.Url("https://github.com/jalay134/losemusic", linkStyles)) {
                     append("GitHub")
                 }
                 append("  ")
-                withLink(LinkAnnotation.Url("https://github.com/impin2rex", linkStyles)) {
-                    append("Developer")
-                }
-                append("  ")
-                withLink(LinkAnnotation.Url("https://www.reddit.com/r/LayaMusic", linkStyles)) {
-                    append("Reddit")
+                withLink(LinkAnnotation.Url("https://github.com/jalay134/losemusic/releases", linkStyles)) {
+                    append("Releases")
                 }
                 append("\n~YouTube Music, Spotify & Listen Together Backend")
             },

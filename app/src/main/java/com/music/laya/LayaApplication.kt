@@ -261,7 +261,7 @@ class LayaApplication : Application(), SingletonImageLoader.Factory {
                     chain.request().newBuilder()
                         .header(
                             "User-Agent",
-                            "Laya/${BuildConfig.VERSION_NAME} (Android; +https://github.com/impin2rex/Laya)",
+                            "LoseMusic/${BuildConfig.VERSION_NAME} (Android; +https://github.com/jalay134/losemusic)",
                         )
                         .build(),
                 )

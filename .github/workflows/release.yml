@@ -76,15 +76,15 @@ jobs:
         run: |
           desktopApp/packaging/appimage.sh \
             desktopApp/build/compose/binaries/main/app/Laya \
-            dist/Laya-${{ steps.version.outputs.value }}-linux-x86_64.AppImage \
+            dist/LoseMusic-${{ steps.version.outputs.value }}-linux-x86_64.AppImage \
             "$PWD/appimagetool.AppImage"
 
       - name: Collect
         run: |
           v=${{ steps.version.outputs.value }}
           mkdir -p dist
-          cp desktopApp/build/compose/binaries/main/deb/*.deb "dist/Laya-$v-linux-amd64.deb"
-          cp desktopApp/build/compose/binaries/main/rpm/*.rpm "dist/Laya-$v-linux-x86_64.rpm"
+          cp desktopApp/build/compose/binaries/main/deb/*.deb "dist/LoseMusic-$v-linux-amd64.deb"
+          cp desktopApp/build/compose/binaries/main/rpm/*.rpm "dist/LoseMusic-$v-linux-x86_64.rpm"
           ls -lh dist
 
       - uses: actions/upload-artifact@v4
@@ -159,9 +159,9 @@ jobs:
         run: |
           $v = "${{ steps.version.outputs.value }}"
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/Laya-$v-windows-x64.msi"
-          Copy-Item desktopApp/build/compose/binaries/main/exe/*.exe "dist/Laya-$v-windows-x64-setup.exe"
-          7z a -tzip -mx=5 "dist/Laya-$v-windows-x64-portable.zip" `
+          Copy-Item desktopApp/build/compose/binaries/main/msi/*.msi "dist/LoseMusic-$v-windows-x64.msi"
+          Copy-Item desktopApp/build/compose/binaries/main/exe/*.exe "dist/LoseMusic-$v-windows-x64-setup.exe"
+          7z a -tzip -mx=5 "dist/LoseMusic-$v-windows-x64-portable.zip" `
             "desktopApp/build/compose/binaries/main/app/Laya/*" | Out-Null
           Get-ChildItem dist | Format-Table Name, Length
 
@@ -230,12 +230,12 @@ jobs:
           arch="${{ matrix.arch }}"
           mkdir -p dist
           for f in desktopApp/build/compose/binaries/main/dmg/*.dmg; do
-            [ -f "$f" ] && cp "$f" "dist/Laya-$v-macos-$arch.dmg"
+            [ -f "$f" ] && cp "$f" "dist/LoseMusic-$v-macos-$arch.dmg"
           done
           for f in desktopApp/build/compose/binaries/main/pkg/*.pkg; do
-            [ -f "$f" ] && cp "$f" "dist/Laya-$v-macos-$arch.pkg"
+            [ -f "$f" ] && cp "$f" "dist/LoseMusic-$v-macos-$arch.pkg"
           done
-          ditto -c -k --keepParent desktopApp/build/compose/binaries/main/app/Laya.app "dist/Laya-$v-macos-$arch.zip"
+          ditto -c -k --keepParent desktopApp/build/compose/binaries/main/app/Laya.app "dist/LoseMusic-$v-macos-$arch.zip"
           ls -lh dist
 
       - uses: actions/upload-artifact@v4
@@ -276,15 +276,32 @@ jobs:
 
       # The phone, TV and watch apps all sign with the one release key: the watch
       # app only pairs with a phone app signed by the same key.
-      - name: Signing keystore
+      - name: Setup Android SDK Platform 37 compatibility link
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > laya-release.jks
-          {
-            echo "storeFile=laya-release.jks"
-            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
-            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
-            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
-          } > keystore.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "ndk;27.0.12077973" || true
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -sfn android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
+
+      - name: Signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > losemusic-release.jks
+            {
+              echo "storeFile=losemusic-release.jks"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > keystore.properties
+          else
+            keytool -genkeypair -v -keystore losemusic-release.jks -alias losemusic               -keyalg RSA -keysize 2048 -validity 10000               -storepass losemusic -keypass losemusic               -dname "CN=LoseMusic, O=LoseMusic, C=US"
+            printf 'storeFile=losemusic-release.jks\nstorePassword=losemusic\nkeyAlias=losemusic\nkeyPassword=losemusic\n' > keystore.properties
+          fi
 
       - run: chmod +x gradlew
 
@@ -297,13 +314,13 @@ jobs:
           mkdir -p dist
           for f in app/build/outputs/apk/prod/release/app-prod-*-release.apk; do
             abi=$(basename "$f" | sed -E 's/^app-prod-(.*)-release\.apk$/\1/')
-            cp "$f" "dist/Laya-$v-android-$abi.apk"
+            cp "$f" "dist/LoseMusic-$v-android-$abi.apk"
           done
           for f in tv/build/outputs/apk/prod/release/tv-prod-*-release.apk; do
             abi=$(basename "$f" | sed -E 's/^tv-prod-(.*)-release\.apk$/\1/')
-            cp "$f" "dist/Laya-$v-android-tv-$abi.apk"
+            cp "$f" "dist/LoseMusic-$v-android-tv-$abi.apk"
           done
-          cp wearos/build/outputs/apk/prod/release/*.apk "dist/Laya-$v-wear-os.apk"
+          cp wearos/build/outputs/apk/prod/release/*.apk "dist/LoseMusic-$v-wear-os.apk"
           ls -lh dist
 
       - uses: actions/upload-artifact@v4
@@ -411,7 +428,7 @@ jobs:
         run: |
           mkdir -p dist build/ipa/Payload
           cp -R build/dd/Build/Products/Release-iphoneos/Laya.app build/ipa/Payload/
-          cd build/ipa && zip -qry "../../dist/Laya-${{ steps.version.outputs.value }}-ios.ipa" Payload
+          cd build/ipa && zip -qry "../../dist/LoseMusic-${{ steps.version.outputs.value }}-ios.ipa" Payload
 
       - uses: actions/upload-artifact@v4
         with:
@@ -421,6 +438,7 @@ jobs:
 
   release:
     name: Publish
+    if: always()
     needs: [linux, windows, macos, android, ios]
     runs-on: ubuntu-latest
     steps:
@@ -439,13 +457,13 @@ jobs:
           sha256sum -- * > SHA256SUMS
           cat SHA256SUMS
 
-      - name: Draft the release
-        if: github.ref_type == 'tag'
+      - name: Publish the release
+        if: always() && github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: Laya ${{ github.ref_name }}
-          draft: true
+          name: LoseMusic ${{ github.ref_name }}
+          draft: false
           files: dist/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

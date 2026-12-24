@@ -8179,17 +8179,13 @@ private fun DesktopSettingsFooter(onLicenses: () -> Unit) {
     )
     Text(
         text = buildAnnotatedString {
-            append("laya $version  ")
-            withLink(LinkAnnotation.Url("https://github.com/impin2rex/Laya", linkStyles)) {
+            append("LoseMusic $version  ")
+            withLink(LinkAnnotation.Url("https://github.com/jalay134/losemusic", linkStyles)) {
                 append("GitHub")
             }
             append("  ")
-            withLink(LinkAnnotation.Url("https://github.com/impin2rex", linkStyles)) {
-                append("Developer")
-            }
-            append("  ")
-            withLink(LinkAnnotation.Url("https://www.reddit.com/r/LayaMusic", linkStyles)) {
-                append("Reddit")
+            withLink(LinkAnnotation.Url("https://github.com/jalay134/losemusic/releases", linkStyles)) {
+                append("Releases")
             }
             append("  ")
             withLink(LinkAnnotation.Clickable("licenses", linkStyles) { onLicenses() }) {

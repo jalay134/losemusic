@@ -1269,8 +1269,7 @@ fun TvAboutDialog(onDismiss: () -> Unit) {
     TvDialog(title = stringResource(R.string.app_name), message = stringResource(R.string.tv_version, BuildConfig.VERSION_NAME), onDismissRequest = onDismiss) {
         TvAppMark(size = 77.dp, modifier = Modifier.padding(bottom = 21.dp))
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            TvListRow(title = "Pintu Das", value = stringResource(R.string.tv_maintainer), enabled = false, onClick = {})
-            TvListRow(title = "r/LayaMusic", value = "Reddit", enabled = false, onClick = {})
+            TvListRow(title = "LoseMusic", value = "jalay134/losemusic", enabled = false, onClick = {})
         }
         Spacer(modifier = Modifier.height(14.dp))
         Text(
