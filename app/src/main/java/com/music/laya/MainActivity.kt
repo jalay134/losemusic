@@ -867,9 +867,15 @@ private fun LayaApp(
      */
     val updateNotice = updateAvailable
 
+    val openUpdateRequest by AppUpdateChecker.openDialogRequest.collectAsStateWithLifecycle()
     LaunchedEffect(updateNotice) {
         if (updateNotice != null && !updateDialogShown) {
             updateDialogShown = true
+            showUpdateDialog = true
+        }
+    }
+    LaunchedEffect(openUpdateRequest) {
+        if (openUpdateRequest > 0 && updateNotice != null) {
             showUpdateDialog = true
         }
     }
@@ -4334,6 +4340,7 @@ private fun LayaApp(
                             onBlockedControl = showHostOnlyNotice,
                             dock = activeDock,
                             pull = playerSheetMotion.takeIf { !reducePlayerMotion },
+                            progress = if (player.durationMs > 0L) (player.position.positionMs.toFloat() / player.durationMs.toFloat()).coerceIn(0f, 1f) else 0f,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         }

@@ -81,17 +81,29 @@ suspend fun loadAutoplayTracks(
     seedSong: Song,
     limit: Int = MAX_QUEUED_AUTOPLAY,
 ): Result<List<Song>> {
-    val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
+    // Prefer Spotify's recommendation engine when signed in; playback still routes
+    // through SourceResolver (addons -> Tidal/Qobuz -> JioSaavn -> YouTube Music).
+    val spotifyRelated = if (com.music.laya.data.spotify.SpotifyAccount.connected.value) {
+        runCatching {
+            com.music.laya.data.spotify.SpotifyRecommendations.relatedSongs(seedSong, limit)
+        }.getOrDefault(emptyList())
+    } else emptyList()
+
+    val related = if (spotifyRelated.isNotEmpty()) {
+        spotifyRelated
+    } else {
+        val seed = youtubeSeedFor(seedSong) ?: return Result.success(emptyList())
+        YtMusicRepository.radio(seed).getOrElse { return Result.failure(it) }
+    }
     // A music video plays on with music videos, as YouTube Music does.
-    val videos = seedSong.isVideo && seed == seedSong.videoId
-    val related = YtMusicRepository.radio(seed).getOrElse { return Result.failure(it) }
+    val videos = seedSong.isVideo && youtubeSeedFor(seedSong) == seedSong.videoId && spotifyRelated.isEmpty()
     val extra = QueueBuilder.extend(existing, related, limit, preferVideos = videos)
     if (extra.isEmpty()) return Result.success(emptyList())
 
     return Result.success(extra.map {
         it.copy(
             radioName = seedSong.radioName,
-            playbackSource = seedSong.playbackSource,
+            playbackSource = if (spotifyRelated.isNotEmpty()) "Spotify Recommendations" else seedSong.playbackSource,
             playbackSourceType = seedSong.playbackSourceType,
             playbackSourceId = seedSong.playbackSourceId,
         ).asQueueEntry(QueueTier.AUTOPLAY)

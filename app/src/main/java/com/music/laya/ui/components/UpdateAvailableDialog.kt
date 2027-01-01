@@ -91,18 +91,15 @@ fun UpdateAvailableDialog(
     onOpenReleasePage: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val reduceDynamicBlur by AppSettings.reduceDynamicBlur.collectAsStateWithLifecycle()
     val state by AppUpdateChecker.download.collectAsStateWithLifecycle()
-    val shape = RoundedCornerShape(ALERT_CORNER)
+    val cardShape = RoundedCornerShape(20.dp)
+    val accent = MaterialTheme.colorScheme.primary
+    val onAccent = MaterialTheme.colorScheme.onPrimary
 
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SCRIM_COLOR)
-            // Tapping the scrim reads the same as Remind Me Later — nothing
-            // about this update is mandatory, so backing out of it should be as
-            // easy as getting into it. Mid-download it only closes the sheet;
-            // the download keeps going and the top-bar icon reopens this.
+            .background(Color.Black.copy(alpha = 0.65f))
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -112,125 +109,119 @@ fun UpdateAvailableDialog(
     ) {
         Column(
             modifier = Modifier
-                .width(ALERT_WIDTH)
-                .clip(shape)
-                .then(
-                    if (reduceDynamicBlur) {
-                        Modifier.background(MaterialTheme.colorScheme.surface)
-                    } else {
-                        Modifier.optimizedHazeEffect(
-                            state = hazeState,
-                            style = HazeMaterials.regular(MaterialTheme.colorScheme.surface),
-                        )
-                    },
-                )
-                // Swallows the tap before it reaches the scrim behind, so
-                // touching the card itself never dismisses it.
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth()
+                .clip(cardShape)
+                .background(Color(0xFF1E1E1E))
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
                     onClick = {},
-                ),
+                )
+                .padding(horizontal = 20.dp, vertical = 22.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(
+            // Version pill badge
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 19.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(accent.copy(alpha = 0.18f))
+                    .padding(horizontal = 12.dp, vertical = 5.dp),
             ) {
                 Text(
-                    text = stringResource(R.string.software_update),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.W600,
+                    text = "NEW UPDATE · v$version",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.W700,
+                        letterSpacing = 0.6.sp,
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
+                    color = accent,
                 )
-                Text(
-                    text = when (state) {
-                        is AppUpdateChecker.DownloadState.Downloading ->
-                            stringResource(R.string.update_downloading_body, version)
-                        is AppUpdateChecker.DownloadState.Ready ->
-                            stringResource(R.string.update_ready_body, version)
-                        is AppUpdateChecker.DownloadState.Failed ->
-                            stringResource(R.string.update_failed_body, version)
-                        else ->
-                            stringResource(R.string.update_available_body, version)
-                    },
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontSize = 13.sp,
-                        lineHeight = 17.sp,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    textAlign = TextAlign.Center,
-                )
+            }
 
-                // The download's progress, drawn as a thin fill across a
-                // hairline track — same weight as [AlertRule], so it reads as
-                // part of the card rather than a widget bolted onto it.
-                val downloading = state as? AppUpdateChecker.DownloadState.Downloading
-                if (downloading != null || state is AppUpdateChecker.DownloadState.Failed) {
-                    Box(
-                        Modifier
-                            .padding(top = 12.dp)
-                            .fillMaxWidth()
-                            .height(DOWNLOAD_ROW_HEIGHT)
-                            .clip(RoundedCornerShape(DOWNLOAD_ROW_HEIGHT / 2))
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.14f)),
-                    ) {
-                        if (downloading != null && downloading.fraction > 0f) {
-                            Box(
-                                Modifier
-                                    .fillMaxWidth(downloading.fraction)
-                                    .height(DOWNLOAD_ROW_HEIGHT)
-                                    .clip(RoundedCornerShape(DOWNLOAD_ROW_HEIGHT / 2))
-                                    .background(MaterialTheme.colorScheme.primary),
-                            )
-                        }
+            Text(
+                text = stringResource(R.string.software_update),
+                modifier = Modifier.padding(top = 12.dp),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.W800,
+                ),
+                color = Color.White,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = when (state) {
+                    is AppUpdateChecker.DownloadState.Downloading ->
+                        stringResource(R.string.update_downloading_body, version)
+                    is AppUpdateChecker.DownloadState.Ready ->
+                        stringResource(R.string.update_ready_body, version)
+                    is AppUpdateChecker.DownloadState.Failed ->
+                        stringResource(R.string.update_failed_body, version)
+                    else ->
+                        stringResource(R.string.update_available_body, version)
+                },
+                modifier = Modifier.padding(top = 6.dp),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color(0xFFB3B3B3),
+                textAlign = TextAlign.Center,
+            )
+
+            // Download progress bar
+            val downloading = state as? AppUpdateChecker.DownloadState.Downloading
+            if (downloading != null || state is AppUpdateChecker.DownloadState.Failed) {
+                Box(
+                    Modifier
+                        .padding(top = 14.dp)
+                        .fillMaxWidth()
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(percent = 50))
+                        .background(Color.White.copy(alpha = 0.14f)),
+                ) {
+                    if (downloading != null && downloading.fraction > 0f) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth(downloading.fraction)
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(percent = 50))
+                                .background(accent),
+                        )
                     }
                 }
-                if (state is AppUpdateChecker.DownloadState.Failed) {
-                    Text(
-                        text = (state as AppUpdateChecker.DownloadState.Failed).message,
-                        modifier = Modifier.padding(top = 6.dp),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+            }
+            if (state is AppUpdateChecker.DownloadState.Failed) {
+                Text(
+                    text = (state as AppUpdateChecker.DownloadState.Failed).message,
+                    modifier = Modifier.padding(top = 8.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    textAlign = TextAlign.Center,
+                )
+            }
 
-                // The release's own notes, rendered as Markdown rather than
-                // dumped as raw text — GitHub release bodies lean on headings,
-                // bullet lists and bold for the changelog, and those are the
-                // whole point of reading this before installing.
-                if (!notes.isNullOrBlank()) {
-                    AlertRule(modifier = Modifier.padding(top = 12.dp))
+            // Scrollable Markdown changelog container
+            if (!notes.isNullOrBlank()) {
+                Column(
+                    modifier = Modifier
+                        .padding(top = 16.dp)
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFF141414))
+                        .padding(14.dp),
+                ) {
                     Text(
-                        text = stringResource(R.string.whats_new),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.W600,
+                        text = stringResource(R.string.whats_new).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.W700,
+                            letterSpacing = 0.8.sp,
                         ),
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        textAlign = TextAlign.Start,
+                        color = accent,
                     )
                     Box(
                         modifier = Modifier
-                            .padding(top = 4.dp)
-                            .heightIn(max = NOTES_MAX_HEIGHT)
+                            .padding(top = 8.dp)
+                            .fillMaxWidth()
+                            .heightIn(max = 260.dp)
                             .verticalScroll(rememberScrollState()),
                     ) {
-                        // RichText's Material3 Text leans on LocalContentColor,
-                        // which nothing here provides — this card is a plain
-                        // Column.background(...), not a Surface, so without
-                        // this the notes render at LocalContentColor's black
-                        // default regardless of theme.
-                        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
+                        CompositionLocalProvider(LocalContentColor provides Color(0xFFE5E5E5)) {
                             RichText(style = RichTextStyle.Default) {
                                 Markdown(notes)
                             }
@@ -239,26 +230,68 @@ fun UpdateAvailableDialog(
                 }
             }
 
-            AlertRule()
+            // Pill CTA buttons
+            val primaryLabel: String
+            val primaryClick: () -> Unit
+            val secondaryLabel: String
+            val secondaryClick: () -> Unit
             when (state) {
                 is AppUpdateChecker.DownloadState.Downloading -> {
-                    AlertAction(label = stringResource(R.string.cancel), emphasised = false, onClick = onCancelDownload)
+                    primaryLabel = stringResource(R.string.cancel)
+                    primaryClick = onCancelDownload
+                    secondaryLabel = stringResource(R.string.later)
+                    secondaryClick = onDismiss
                 }
                 is AppUpdateChecker.DownloadState.Ready -> {
-                    AlertAction(label = stringResource(R.string.install_now), emphasised = true, onClick = onInstall)
-                    AlertRule()
-                    AlertAction(label = stringResource(R.string.later), emphasised = false, onClick = onDismiss)
+                    primaryLabel = stringResource(R.string.install_now)
+                    primaryClick = onInstall
+                    secondaryLabel = stringResource(R.string.later)
+                    secondaryClick = onDismiss
                 }
                 is AppUpdateChecker.DownloadState.Failed -> {
-                    AlertAction(label = stringResource(R.string.try_again), emphasised = true, onClick = onDownload)
-                    AlertRule()
-                    AlertAction(label = stringResource(R.string.open_releases_page), emphasised = false, onClick = onOpenReleasePage)
+                    primaryLabel = stringResource(R.string.try_again)
+                    primaryClick = onDownload
+                    secondaryLabel = stringResource(R.string.open_releases_page)
+                    secondaryClick = onOpenReleasePage
                 }
                 else -> {
-                    AlertAction(label = stringResource(R.string.download_now), emphasised = true, onClick = onDownload)
-                    AlertRule()
-                    AlertAction(label = stringResource(R.string.remind_me_later), emphasised = false, onClick = onDismiss)
+                    primaryLabel = stringResource(R.string.download_now)
+                    primaryClick = onDownload
+                    secondaryLabel = stringResource(R.string.remind_me_later)
+                    secondaryClick = onDismiss
                 }
+            }
+
+            Box(
+                modifier = Modifier
+                    .padding(top = 18.dp)
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .background(if (state is AppUpdateChecker.DownloadState.Downloading) Color(0xFF333333) else accent)
+                    .clickable(onClick = primaryClick),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = primaryLabel,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.W700),
+                    color = if (state is AppUpdateChecker.DownloadState.Downloading) Color.White else onAccent,
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .fillMaxWidth()
+                    .height(42.dp)
+                    .clip(RoundedCornerShape(percent = 50))
+                    .clickable(onClick = secondaryClick),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = secondaryLabel,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.W600),
+                    color = Color(0xFFB3B3B3),
+                )
             }
         }
     }

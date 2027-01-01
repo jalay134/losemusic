@@ -75,7 +75,7 @@ object SelfUpdate {
         return hash
     }
 
-    private fun incoming(context: Context) = File(context.cacheDir, "update/Laya.apk")
+    private fun incoming(context: Context) = File(context.cacheDir, "update/LoseMusic.apk")
 
     /**
      * A newer APK arriving on [P.PATH_APK].

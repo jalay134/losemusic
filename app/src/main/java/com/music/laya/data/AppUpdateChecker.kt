@@ -61,26 +61,43 @@ object AppUpdateChecker {
     private val _download = MutableStateFlow<DownloadState>(DownloadState.Idle)
     val download = _download.asStateFlow()
 
+    private val _openDialogRequest = MutableStateFlow(0)
+    val openDialogRequest = _openDialogRequest.asStateFlow()
+
+    fun requestOpenDialog() {
+        _openDialogRequest.value += 1
+    }
+
     /** Set from the UI thread when the user cancels; polled between network reads. */
     @Volatile
     private var downloadCancelled = false
 
-    suspend fun check() = withContext(Dispatchers.IO) {
+    suspend fun check() {
+        checkNow()
+    }
+
+    /** Polls GitHub Releases latest and returns [UpdateInfo] when a newer build exists. */
+    suspend fun checkNow(): UpdateInfo? = withContext(Dispatchers.IO) {
         runCatching {
-            val request = Request.Builder().url(LATEST_RELEASE_URL).build()
+            val request = Request.Builder()
+                .url(LATEST_RELEASE_URL)
+                .header("Accept", "application/vnd.github+json")
+                .build()
             val body = Http.client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) null else response.body.string()
-            } ?: return@runCatching
-            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching
-            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
-            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching
+            } ?: return@runCatching null
+            val release = json.parseToJsonElement(body) as? JsonObject ?: return@runCatching null
+            val tag = release["tag_name"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
+            val url = release["html_url"]?.jsonPrimitive?.contentOrNull ?: return@runCatching null
             val apkUrl = apkAssetUrl(release)
-            val notes = release["body"]?.jsonPrimitive?.contentOrNull
+            val notes = release["body"]?.jsonPrimitive?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
             val latest = tag.removePrefix("v")
             if (isNewer(latest, BuildConfig.VERSION_NAME)) {
-                _available.value = UpdateInfo(latest, url, apkUrl, notes)
+                UpdateInfo(latest, url, apkUrl, notes).also { _available.value = it }
+            } else {
+                null
             }
-        }
+        }.getOrNull()
     }
 
     /**
@@ -145,7 +162,7 @@ object AppUpdateChecker {
             val dir = File(context.cacheDir, CACHE_SUBDIR).apply { mkdirs() }
             // Drop anything left over from an earlier attempt.
             dir.listFiles()?.forEach { it.delete() }
-            val target = File(dir, "laya-${info.version}.apk")
+            val target = File(dir, "losemusic-${info.version}.apk")
 
             val request = Request.Builder().url(url).build()
             Http.client.newCall(request).execute().use { response ->

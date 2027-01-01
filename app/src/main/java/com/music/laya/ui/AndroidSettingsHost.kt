@@ -45,7 +45,11 @@ import com.music.laya.sharedui.resources.open_supported_links
 import com.music.laya.sharedui.resources.open_supported_links_subtitle
 import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.TouchApp
+import com.music.laya.BuildConfig
+import com.music.laya.data.AppUpdateChecker
+import kotlinx.coroutines.launch
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -562,6 +566,35 @@ private fun SupportedLinksRow() {
                 )
             }.isSuccess
             if (!opened) openAppDetails(context)
+        },
+    )
+}
+
+@Composable
+private fun CheckForUpdatesRow() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    SettingsRow(
+        icon = Icons.Rounded.SystemUpdate,
+        title = "Check for updates",
+        subtitle = if (checking) "Checking GitHub Releases…" else "Current version v${BuildConfig.VERSION_NAME}",
+        onClick = {
+            if (checking) return@SettingsRow
+            checking = true
+            scope.launch {
+                val info = AppUpdateChecker.checkNow()
+                checking = false
+                if (info == null) {
+                    Toast.makeText(
+                        context,
+                        "LoseMusic v${BuildConfig.VERSION_NAME} is up to date",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                } else {
+                    AppUpdateChecker.requestOpenDialog()
+                }
+            }
         },
     )
 }

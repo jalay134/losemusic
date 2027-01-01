@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Laya</string>
+    <string name="app_name">LoseMusic</string>
     <string name="playback_channel_name">再生中</string>
     <string name="download_channel_name">ダウンロード</string>
     <string name="download_channel_description">ミュージックフォルダに保存中の曲</string>
@@ -647,7 +647,7 @@
     <string name="listen_together_code">パーティーコード</string>
     <string name="listen_together_code_footer">読み上げるか送ってください。O と I は使われないので、「オー」は必ずゼロです。</string>
     <string name="copy_code">コードをコピー</string>
-    <string name="listen_together_share_text">Laya で一緒に聴こう — パーティーコード %1$s</string>
+    <string name="listen_together_share_text">LoseMusic で一緒に聴こう — パーティーコード %1$s</string>
     <string name="listen_together_now_playing">再生中</string>
     <string name="listen_together_nothing_playing">まだ何も再生していません</string>
     <string name="listen_together_listening">参加中 · %1$d / %2$d</string>
@@ -673,7 +673,7 @@
     <string name="auto_recents">最近</string>
     <string name="auto_liked">高く評価した曲</string>
     <string name="auto_login_title">スマートフォンで YouTube にログイン</string>
-    <string name="auto_login_subtitle">スマートフォンで Laya を開いてログインしてください</string>
+    <string name="auto_login_subtitle">スマートフォンで LoseMusic を開いてログインしてください</string>
     <string name="auto_empty_recents_title">最近の曲はありません</string>
     <string name="auto_empty_recents_subtitle">再生した曲がここに表示されます</string>
     <string name="auto_empty_quick_picks_title">候補はありません</string>
@@ -698,7 +698,7 @@
     <string name="channel_session_unavailable">このページにはまだセッションがありません — 最初に YouTube Music を開いてください</string>
     <string name="channel_switch_instructions">アバターで切り替え、[このチャンネルを使用] をタップします</string>
     <string name="use_this_channel">このチャンネルを使用</string>
-    <string name="source_unrecognised">Laya はそのリンクを認識できませんでした</string>
+    <string name="source_unrecognised">LoseMusic はそのリンクを認識できませんでした</string>
     <string name="source_already_added">%1$s として追加済み</string>
     <string name="source_skipped_by_quality">%1$s では使用されていません · 音質は %2$s に設定されています</string>
     <string name="convert_to_audio">音声に変換</string>
@@ -720,7 +720,7 @@
     <string name="automix_mode_performance">パフォーマンス</string>
     <string name="automix_mode_performance_subtitle">4 スレッド · 最速分析 · 発熱とバッテリー消費が高くなります</string>
     <string name="automix_phrase_auto">自動</string>
-    <string name="equalizer_footer">システムに渡される前に、Laya 内で音を整えます。</string>
+    <string name="equalizer_footer">システムに渡される前に、LoseMusic 内で音を整えます。</string>
     <string name="equalizer_dynamic">ダイナミック</string>
     <string name="equalizer_manual">手動</string>
     <string name="equalizer_tone">トーン</string>
@@ -741,7 +741,7 @@
     <string name="equalizer_float_title">現在は動作していません</string>
     <string name="system_equalizer">システムイコライザー</string>
     <string name="system_equalizer_subtitle">お使いのデバイス標準のパネル</string>
-    <string name="system_equalizer_footer">Laya の処理後に、オーディオセッション全体に適用されます。両方を使うと、両方が適用されます。</string>
+    <string name="system_equalizer_footer">LoseMusic の処理後に、オーディオセッション全体に適用されます。両方を使うと、両方が適用されます。</string>
     <string name="eq_preset_flat">フラット</string>
     <string name="eq_preset_acoustic">アコースティック</string>
     <string name="eq_preset_bass_boost">低音ブースト</string>
@@ -765,7 +765,7 @@
     <string name="legacy_mesh_gradient">従来のメッシュ グラデーション</string>
     <string name="legacy_mesh_gradient_subtitle">v1.5 のプレーヤー背面の流れるカラー アニメーションを復元します</string>
     <string name="add_addon">アドオンを追加</string>
-    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Laya に指定します</string>
+    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを LoseMusic に指定します</string>
     <string name="translation_language">翻訳言語</string>
     <string name="translation_language_description">翻訳ボタンで歌詞を翻訳する言語です。</string>
     <string name="translation_language_app_default">アプリの言語</string>
@@ -809,7 +809,7 @@
     <string name="scrobble_primary_artist_only_subtitle">曲に複数のアーティストがクレジットされている場合は最初のアーティストを使用します</string>
     <string name="discord_show_audio_quality">音質を表示</string>
     <string name="discord_show_audio_quality_subtitle">ステータスカードにハイレゾ・ロスレス・Dolbyの仕様を表示</string>
-    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。Laya が検索および再生できる曲を読み取ります。</string>
+    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。LoseMusic が検索および再生できる曲を読み取ります。</string>
     <string name="sort_default">デフォルトの順序</string>
     <string name="sort_library">並べ替え</string>
     <string name="sort_songs">曲を並べ替え</string>

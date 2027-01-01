@@ -95,10 +95,10 @@ fun HomeCategoryChips(chips: List<String>, selected: Int, onSelect: (Int) -> Uni
     }
 }
 
-private val WashChipShape = RoundedCornerShape(12.dp)
-private const val WashChipFill = 0.86f
-private const val WashChipFillMs = 240
-private const val WashChipPressScale = 0.88f
+private val WashChipShape = RoundedCornerShape(percent = 50)
+private const val WashChipFill = 1f
+private const val WashChipFillMs = 200
+private const val WashChipPressScale = 0.90f
 
 @Composable
 private fun WashChip(label: String, selected: Boolean, onClick: () -> Unit) {
@@ -106,13 +106,13 @@ private fun WashChip(label: String, selected: Boolean, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val accent = colors.primary
     val fill by animateColorAsState(
-        if (selected) accent.copy(alpha = WashChipFill) else colors.onSurface.copy(alpha = 0.10f),
+        if (selected) accent.copy(alpha = WashChipFill) else colors.surfaceVariant,
         tween(WashChipFillMs), label = "washChipFill",
     )
     val ink by animateColorAsState(
         when {
             !selected -> colors.onBackground
-            accent.luminance() > 0.5f -> Color.Black
+            accent.luminance() > 0.3f -> Color.Black
             else -> Color.White
         },
         tween(WashChipFillMs), label = "washChipInk",

@@ -14,32 +14,38 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Apple Music's signature red. No longer the primary accent, but kept for the
-// spots (Replay's rank badge) that want that specific red regardless of theme.
-val AccentRed = Color(0xFFFA2D48)
+// Signature Spotify-inspired palette for LoseMusic.
+val SpotifyGreen = Color(0xFF1DB954)
+val SpotifyGreenBright = Color(0xFF1ED760)
+// Kept as a named token for Replay rank badges and accent highlights.
+val AccentRed = SpotifyGreen
 
 private val DarkColors = darkColorScheme(
-    primary = Color.White,
+    primary = SpotifyGreen,
     onPrimary = Color.Black,
-    background = Color.Black,
+    secondary = SpotifyGreenBright,
+    onSecondary = Color.Black,
+    background = Color(0xFF121212),
     onBackground = Color.White,
-    surface = Color(0xFF0D0D0F),
+    surface = Color(0xFF181818),
     onSurface = Color.White,
-    surfaceVariant = Color(0xFF1C1C1E),
-    onSurfaceVariant = Color(0xFF8E8E93),
-    outline = Color(0xFF2C2C2E),
+    surfaceVariant = Color(0xFF282828),
+    onSurfaceVariant = Color(0xFFB3B3B3),
+    outline = Color(0xFF3E3E3E),
 )
 
 private val LightColors = lightColorScheme(
-    primary = Color.Black,
+    primary = Color(0xFF169C46),
     onPrimary = Color.White,
-    background = Color.White,
-    onBackground = Color.Black,
-    surface = Color(0xFFF7F7F9),
-    onSurface = Color.Black,
-    surfaceVariant = Color(0xFFF2F2F7),
-    onSurfaceVariant = Color(0xFF6E6E73),
-    outline = Color(0xFFE5E5EA),
+    secondary = SpotifyGreen,
+    onSecondary = Color.Black,
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF121212),
+    surface = Color(0xFFF5F5F5),
+    onSurface = Color(0xFF121212),
+    surfaceVariant = Color(0xFFEBEBEB),
+    onSurfaceVariant = Color(0xFF5E5E5E),
+    outline = Color(0xFFDADADA),
 )
 
 /**

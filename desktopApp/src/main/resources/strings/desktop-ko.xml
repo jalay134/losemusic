@@ -13,7 +13,7 @@
     <string name="d_available_offline">오프라인 사용 가능</string>
     <string name="d_back_to_explore">탐색으로 돌아가기</string>
     <string name="d_laya_is_free_software_and_so_is_everything_it_is_bui">Laya는 자유 소프트웨어이며, Laya를 이루는 모든 것도 마찬가지입니다.</string>
-    <string name="d_laya_youtube_music_session">Laya — YouTube Music 세션</string>
+    <string name="d_laya_youtube_music_session">LoseMusic — YouTube Music 세션</string>
     <string name="d_blur_unfocused_lyrics">현재 줄이 아닌 가사 흐리게</string>
     <string name="d_choose_something_to_play">재생할 항목을 선택하세요</string>
     <string name="d_close_player">플레이어 닫기</string>
@@ -52,7 +52,7 @@
     <string name="d_paste_the_cookie_header_for_music_youtube_com">music.youtube.com의 Cookie 헤더를 붙여넣으세요.</string>
     <string name="d_playback_speed">재생 속도</string>
     <string name="d_playlists_on_this_computer">이 컴퓨터의 재생목록</string>
-    <string name="d_quit_laya">Laya 종료</string>
+    <string name="d_quit_laya">LoseMusic 종료</string>
     <string name="d_recently_played_on_this_computer">이 컴퓨터에서 최근 재생한 항목</string>
     <string name="d_recents">최근 항목</string>
     <string name="d_remove_from_playlist">재생목록에서 삭제</string>
@@ -119,7 +119,7 @@
     <string name="d_party_size_never_removes">이미 참여한 사람은 내보내지 않습니다.</string>
     <string name="d_party_size_range">2–10명</string>
     <string name="d_party_preview_count">%2$d명 중 %1$d명 · %3$s</string>
-    <string name="d_google_sign_in_opens">Laya 창에서 Google 로그인 페이지를 엽니다</string>
+    <string name="d_google_sign_in_opens">LoseMusic 창에서 Google 로그인 페이지를 엽니다</string>
     <string name="d_lastfm_password_notice">비밀번호는 Last.fm에 한 번만 전송되며 저장되지 않습니다.</string>
     <string name="d_lastfm_app_key_notice">API 키와 공유 비밀은 last.fm/api에서 발급받은 내 앱의 것입니다.</string>
     <string name="d_module_index_found">모듈 인덱스 · 모듈 %1$d개</string>

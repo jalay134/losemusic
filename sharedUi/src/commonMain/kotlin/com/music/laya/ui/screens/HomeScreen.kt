@@ -332,6 +332,25 @@ fun HomeScreen(
                     // The loading skeleton already owns the hero slot. Until
                     // Recently Played lands, every real shelf must retain its
                     // compact-card layout instead of briefly becoming a hero.
+                    if (customizable && chip == null) {
+                        val quickItems = buildList {
+                            addAll(libraryPlaylists)
+                            addAll(spotifyPlaylists.map {
+                                ShelfItem(it.name, it.owner ?: "Spotify", it.imageUrl, null, com.music.laya.data.spotify.SPOTIFY_PAGE_PREFIX + it.id)
+                            })
+                            state.data.forEach { shelf -> addAll(shelf.items) }
+                        }.distinctBy { it.videoId ?: it.browseId ?: it.title }.take(6)
+                        if (quickItems.size >= 4) {
+                            item(key = "spotify_quick_grid") {
+                                SpotifyQuickAccessGrid(
+                                    items = quickItems,
+                                    currentSong = currentSong,
+                                    onItemClick = { onItemClick(it, "") },
+                                    onItemLongPress = onItemLongPress,
+                                )
+                            }
+                        }
+                    }
                     if (onPreview != null && chip == null) {
                         val previews = previewSongs(state.data).filterNot { com.music.laya.data.aifilter.AiSongs.isAi(it.videoId) }
                         if (previews.isNotEmpty()) item(key = "home_preview") { PreviewCard(previews, onPreview) }
@@ -394,8 +413,74 @@ fun HomeScreen(
 }
 
 /**
+ * Spotify-style 2-column compact quick-access cards (square cover left + bold 2-line title on #282828).
+ */
+@Composable
+private fun SpotifyQuickAccessGrid(
+    items: List<ShelfItem>,
+    currentSong: Song?,
+    onItemClick: (ShelfItem) -> Unit,
+    onItemLongPress: ((ShelfItem) -> Unit)?,
+) {
+    val rows = remember(items) { items.chunked(2) }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = PAGE_GUTTER)
+            .padding(top = 6.dp, bottom = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        rows.forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                pair.forEach { item ->
+                    val isCurrent = currentSong != null && item.videoId != null && item.videoId == currentSong.videoId
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .longPressMenuClickable(
+                                onClick = { onItemClick(item) },
+                                onLongClick = onItemLongPress?.let { { it(item) } },
+                            )
+                            .contextClick(onItemLongPress?.let { { it(item) } }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        AsyncImage(
+                            model = item.thumbnailUrl.artworkAt(ROW_ART_PX),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(56.dp)
+                                .background(Color(0xFF333333)),
+                        )
+                        Text(
+                            text = item.title,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = androidx.compose.ui.text.font.FontWeight.W700,
+                            ),
+                            color = if (isCurrent) PlayingAccent else MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 10.dp),
+                        )
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/**
  * Recents mirrors the artist page's top-tracks pager. Any other lead shelf keeps
- * Apple's full-bleed treatment, while the remaining shelves use square cards.
+ * large rounded feature cards, while the remaining shelves use square cards.
  */
 private fun androidx.compose.foundation.lazy.LazyListScope.itemsIndexedShelves(
     shelves: List<HomeShelf>,

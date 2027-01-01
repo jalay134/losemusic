@@ -67,7 +67,7 @@ interface SettingsHost {
     /** false hides "Export compatible downloads". */
     val hasExportDownloads: Boolean get() = true
     /** Where "Export compatible downloads" puts them, shown under the switch while it is on. */
-    val exportDownloadsFolder: String get() = "Music/Laya"
+    val exportDownloadsFolder: String get() = "Music/LoseMusic"
     /** Whether this platform's player implements Direct Source Stream (Android only). */
     val hasDirectSourceStream: Boolean get() = false
     /** null hides Bit-perfect output and its rows (iOS); see [BitPerfectUi]. */
@@ -94,8 +94,10 @@ interface SettingsHost {
     val appIconRow: (@Composable () -> Unit)? get() = null
     /** Android only: the lock-screen player's switch and the permissions it needs. */
     val lockScreenRow: (@Composable () -> Unit)? get() = null
-    /** Android only: opens the system's "Open by default" page, where Laya's link types are switched on. */
+    /** Android only: opens the system's "Open by default" page, where LoseMusic's link types are switched on. */
     val supportedLinksRow: (@Composable () -> Unit)? get() = null
+    /** Optional "Check for updates" action shown in Settings' About section. */
+    val checkForUpdatesRow: (@Composable () -> Unit)? get() = null
 
     @Composable fun versionName(): String = ""
     @Composable fun appLanguageName(): String = ""

@@ -72,7 +72,7 @@ fun ColdStartSplash(logo: SplashLogo = SplashLogo.GRADIENT) {
                 compositingStrategy = CompositingStrategy.Offscreen
             }
             .drawWithContent {
-                drawRect(Color.Black)
+                drawRect(Color(0xFF121212))
                 drawContent()
                 // Melo's launch iris: clear inside a circle growing from the logo, past a soft
                 // edge, until it is past the farthest corner and the app shows whole.
@@ -99,11 +99,11 @@ fun ColdStartSplash(logo: SplashLogo = SplashLogo.GRADIENT) {
         LayaMark(
             refreshing = bobbing,
             pullFraction = { 0f },
-            height = 72.dp,
+            height = 80.dp,
             color = Color.White,
             shineColor = if (logo == SplashLogo.CLEAR) Color.Black.copy(alpha = 0.45f) else Color.White.copy(alpha = 0.45f),
             gradient = if (logo == SplashLogo.GRADIENT) ICON_GRADIENT else null,
-            // As the iris opens the logo grows a quarter and fades, as Melo's M does.
+            // As the iris opens the logo grows a quarter and fades.
             modifier = Modifier.graphicsLayer {
                 val p = open.value
                 scaleX = 1f + LOGO_GROW * p
@@ -114,8 +114,8 @@ fun ColdStartSplash(logo: SplashLogo = SplashLogo.GRADIENT) {
     }
 }
 
-/** Sampled from the launcher icon's logo, bottom-left to top-right. */
-private val ICON_GRADIENT = listOf(Color(0xFF5D44E5), Color(0xFFCC68E5), Color(0xFFFCAFAA))
+/** LoseMusic Spotify-green gradient, bottom-left to top-right. */
+private val ICON_GRADIENT = listOf(Color(0xFF1DB954), Color(0xFF1ED760), Color(0xFF8CF2B0))
 
 /** Frames the logo holds still for while the app composes under it. */
 private const val SETTLE_FRAMES = 4

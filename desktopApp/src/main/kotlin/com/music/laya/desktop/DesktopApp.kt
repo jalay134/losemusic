@@ -389,9 +389,9 @@ import org.jetbrains.compose.resources.painterResource
  */
 internal val DesktopPageGutter = PAGE_GUTTER
 
-internal val DesktopBackground = Color(0xFF202020)
-internal val DesktopSurface = Color(0xFF0D0D0F)
-private val DesktopSurfaceRaised = Color(0xFF1C1C1E)
+internal val DesktopBackground = Color(0xFF121212)
+internal val DesktopSurface = Color(0xFF181818)
+private val DesktopSurfaceRaised = Color(0xFF282828)
 internal val DesktopGlass = Color(0x661C1C1E)
 internal val DesktopGlassStrong = Color(0xCC0D0D0F)
 
@@ -413,32 +413,32 @@ private const val MIN_VIDEO_ASPECT = 1.2f
 
 /** A video swapped for its audio release before this far in starts the release from its top. */
 private const val AUTO_AUDIO_FROM_START_MS = 15_000L
-internal val DesktopAccent = Color.White
+internal val DesktopAccent = Color(0xFF1DB954)
 
-/** Deleting, signing out, and anything that failed — the one place a colour survives, as on Android. */
+/** Deleting, signing out, and anything that failed. */
 internal val DesktopDestructive = Color(0xFFFF453A)
 
-/** A chip the way Android draws a chosen segment: solid white with black on it, or nothing at all. */
+/** Spotify-style pill chips: solid Spotify Green with black ink when chosen. */
 @Composable
 internal fun desktopChipColors() = FilterChipDefaults.filterChipColors(
-    containerColor = Color.Transparent,
-    labelColor = DesktopSecondary,
-    selectedContainerColor = Color.White,
+    containerColor = Color(0xFF282828),
+    labelColor = Color.White,
+    selectedContainerColor = DesktopAccent,
     selectedLabelColor = Color.Black,
 )
 
-/** Android's switch: a white track with a black knob on, a faint wash off. */
+/** Spotify-style switch: green track with white knob on, dark muted track off. */
 @Composable
 internal fun desktopSwitchColors() = SwitchDefaults.colors(
-    checkedTrackColor = Color.White,
-    checkedThumbColor = Color.Black,
+    checkedTrackColor = DesktopAccent,
+    checkedThumbColor = Color.White,
     checkedBorderColor = Color.Transparent,
-    uncheckedTrackColor = Color.White.copy(alpha = 0.10f),
-    uncheckedThumbColor = Color.White.copy(alpha = 0.35f),
+    uncheckedTrackColor = Color.White.copy(alpha = 0.16f),
+    uncheckedThumbColor = Color.White.copy(alpha = 0.7f),
     uncheckedBorderColor = Color.Transparent,
 )
-internal val DesktopSecondary = Color(0xFF8E8E93)
-internal val DesktopDivider = Color(0xFF2C2C2E)
+internal val DesktopSecondary = Color(0xFFB3B3B3)
+internal val DesktopDivider = Color(0xFF282828)
 private const val STATS_SAMPLE_MS = 5_000L
 
 /** How often the playhead is offered to the history tracker. */
@@ -480,12 +480,11 @@ private const val PARTY_AUTOPLAY_ECHO_TIMEOUT_MS = 5_000L
 /** The phone gives one empty station response a delayed second chance. */
 private const val AUTOPLAY_EMPTY_REFRESH_DELAY_MS = 2_000L
 
-/** The phone's dark scheme, which the shared pages are drawn against. */
+/** Spotify-inspired dark scheme for desktop. */
 internal fun desktopColorScheme() = darkColorScheme(
     primary = DesktopAccent,
-    // Black on the accent, now that the accent is white.
     onPrimary = Color.Black,
-    primaryContainer = Color.White.copy(alpha = 0.16f),
+    primaryContainer = DesktopAccent.copy(alpha = 0.22f),
     onPrimaryContainer = Color.White,
     background = DesktopBackground,
     onBackground = Color.White,
@@ -493,7 +492,7 @@ internal fun desktopColorScheme() = darkColorScheme(
     onSurface = Color.White,
     surfaceVariant = DesktopSurfaceRaised,
     onSurfaceVariant = DesktopSecondary,
-    outline = Color(0xFF2C2C2E),
+    outline = Color(0xFF3E3E3E),
     outlineVariant = DesktopDivider,
     surfaceTint = DesktopAccent,
 )
@@ -590,7 +589,7 @@ fun LayaDesktopApp() {
             title = { Text(DesktopStrings["d_update_available", "Update available"]) },
             text = {
                 UpdateNotes(
-                    "Laya ${update.version} is out — you have ${DesktopUpdateChecker.currentVersion}.",
+                    "LoseMusic ${update.version} is out — you have ${DesktopUpdateChecker.currentVersion}.",
                     update.notes,
                 )
             },
@@ -3256,7 +3255,7 @@ fun LayaDesktopApp() {
             title = { Text(DesktopStrings["d_update_ready", "Update ready"]) },
             text = {
                 UpdateNotes(
-                    "Laya ${ready.version} is downloaded — you have ${DesktopUpdateChecker.currentVersion}. " +
+                    "LoseMusic ${ready.version} is downloaded — you have ${DesktopUpdateChecker.currentVersion}. " +
                         "Restart to install it; it takes a few seconds.",
                     ready.notes,
                 )
@@ -5506,7 +5505,7 @@ private fun DesktopTopBar(
                 // The mark leads the player's own controls, now that the sidebar runs to the top.
                 Image(
                     painter = painterResource(Res.drawable.logo_mark),
-                    contentDescription = "Laya",
+                    contentDescription = "LoseMusic",
                     modifier = Modifier.size(width = 14.dp, height = 18.dp),
                 )
                 Spacer(Modifier.width(14.dp))
@@ -7258,7 +7257,7 @@ private fun DesktopSettingsScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        DesktopStrings["lossless_verify_browser_hint", "Complete the Cloudflare check in your browser. Laya finishes by itself."],
+                        DesktopStrings["lossless_verify_browser_hint", "Complete the Cloudflare check in your browser. LoseMusic finishes by itself."],
                         color = DesktopSecondary,
                         style = MaterialTheme.typography.bodySmall,
                     )
@@ -7837,7 +7836,7 @@ private fun DesktopSettingsScreen(
                         DesktopStrings["d_tray_icon", "Tray icon"],
                         DesktopStrings[
                             "d_show_laya_in_the_system_tray_with_playback_controls",
-                            "Show Laya in the system tray, with playback controls",
+                            "Show LoseMusic in the system tray, with playback controls",
                         ],
                         trayIconEnabled,
                         onTrayIconChange,
@@ -7847,7 +7846,7 @@ private fun DesktopSettingsScreen(
                             DesktopStrings["d_keep_playing_when_closed", "Keep playing when closed"],
                             DesktopStrings[
                                 "d_closing_the_window_leaves_laya_in_the_tray_instead_o",
-                                "Closing the window leaves Laya in the tray instead of quitting",
+                                "Closing the window leaves LoseMusic in the tray instead of quitting",
                             ],
                             closeToTray,
                             onCloseToTrayChange,
@@ -8004,7 +8003,7 @@ private fun DesktopSettingsScreen(
                             DesktopStrings[
                                 "d_exclusive_output_subtitle",
                                 "Bypasses the Windows mixer so your DAC plays each track at its own sample rate. " +
-                                    "Other apps go silent while Laya holds the device, and the Windows volume " +
+                                    "Other apps go silent while LoseMusic holds the device, and the Windows volume " +
                                     "slider has no effect.",
                             ],
                             exclusiveOutput,
@@ -8215,7 +8214,7 @@ private fun DesktopLicensesPage(onDismiss: () -> Unit) {
             modifier = Modifier.padding(top = 20.dp, bottom = 4.dp),
         )
         Text(
-            DesktopStrings["d_laya_is_free_software_and_so_is_everything_it_is_bui", "Laya is free software, and so is everything it is built on."],
+            DesktopStrings["d_laya_is_free_software_and_so_is_everything_it_is_bui", "LoseMusic is free software, and so is everything it is built on."],
             color = DesktopSecondary,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -8427,7 +8426,7 @@ private fun DesktopSourceEditorDialog(
                 Text(
                     DesktopStrings[
                         "d_an_addon_server",
-                        "An addon server — Laya asks it over plain HTTP and runs no code from it. " +
+                        "An addon server — LoseMusic asks it over plain HTTP and runs no code from it. " +
                             "A compatible module index also works and is stored as one.",
                     ],
                     color = DesktopSecondary,

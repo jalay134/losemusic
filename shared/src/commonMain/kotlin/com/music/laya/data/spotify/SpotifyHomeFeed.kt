@@ -41,7 +41,13 @@ object SpotifyHomeFeed {
         val ids = SpotifyCharts.ids(account)
         // Today's covers: a chart's changes daily.
         _charts.value = loadCharts(ids)
-        _sections.value = loadHome() ?: _sections.value
+        val recommended = runCatching { SpotifyRecommendations.recommendedShelf() }.getOrNull()
+        val home = loadHome() ?: emptyList()
+        val merged = buildList {
+            if (recommended != null) add(recommended)
+            addAll(home)
+        }
+        if (merged.isNotEmpty()) _sections.value = merged
     }
 
     private suspend fun loadCharts(ids: List<String>): List<ShelfItem> = ids.map { id ->

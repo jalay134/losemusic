@@ -1150,7 +1150,7 @@ object AppSettings {
         detailSongSorts.value = readDetailSongSorts()
         homeSectionOrder.value = prefs.getString(KEY_HOME_SECTION_ORDER, null)?.split('\n')?.filter { it.isNotEmpty() }.orEmpty()
         homeHiddenSections.value = prefs.getString(KEY_HOME_HIDDEN_SECTIONS, null)?.split('\n')?.filter { it.isNotEmpty() }?.toSet()
-            ?: com.music.laya.data.SPOTIFY_SECTIONS // fresh install: Spotify rows start hidden
+            ?: emptySet() // show Spotify recommendations automatically once signed in
         localMusicFolderUri.value = prefs.getString(KEY_LOCAL_MUSIC_FOLDER_URI, "").orEmpty()
         webdavUrl.value = prefs.getString(KEY_WEBDAV_URL, "").orEmpty()
         webdavUsername.value = prefs.getString(KEY_WEBDAV_USERNAME, "").orEmpty()

@@ -443,6 +443,11 @@ jobs:
     needs: [linux, windows, macos, android]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v4
         with:
           pattern: "*-artifacts"
@@ -466,6 +471,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: LoseMusic ${{ github.ref_name }}
+          body_path: CHANGELOG.md
           draft: false
           files: dist/*
         env:

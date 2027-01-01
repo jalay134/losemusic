@@ -292,7 +292,7 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
             }
             if (!manifest.isPlayable) {
                 val declared = manifest.resources.joinToString(", ")
-                throw DesktopAddonException("This addon declares $declared — Laya needs search")
+                throw DesktopAddonException("This addon declares $declared — LoseMusic needs search")
             }
             manifest
         }.recoverCatching { failure ->
@@ -474,7 +474,7 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
                 code == 404 -> throw DesktopAddonNotFound()
                 code >= 500 -> throw DesktopAddonUnavailable("HTTP $code")
                 code != 429 -> throw DesktopAddonException("HTTP $code")
-                attempt >= MAX_RETRIES -> throw DesktopAddonUnavailable("This addon is rate limiting Laya")
+                attempt >= MAX_RETRIES -> throw DesktopAddonUnavailable("This addon is rate limiting LoseMusic")
                 else -> retryAfterMs(response.headers["Retry-After"], attempt)
             }
             quietUntilMs = System.currentTimeMillis() + wait
@@ -519,7 +519,7 @@ internal class DesktopAddonClient(rawBaseUrl: String, userAgent: String = "", ap
         private const val MAX_RETRIES = 2
         private const val BACKOFF_BASE_MS = 500L
         private const val BACKOFF_CAP_MS = 8_000L
-        internal val USER_AGENT = "Laya/v${System.getProperty("laya.version") ?: "1.10.1"}"
+        internal val USER_AGENT = "LoseMusic/v${System.getProperty("laya.version") ?: "1.10.2"}"
         private const val PROBE_QUERY = "music"
 
         private val LOSSLESS_WORDS = listOf("lossless", "flac", "hifi", "hi-res", "hires", "max", "best")
@@ -807,7 +807,7 @@ internal object DesktopAddonSource {
         // Never sent a `?drm=`, so an encrypted answer is an addon ignoring the protocol.
         if (answer.isEncrypted) {
             DesktopTrackLog.log(
-                "${config.displayName}: that rendition came back encrypted, which Laya never asked for",
+                "${config.displayName}: that rendition came back encrypted, which LoseMusic never asked for",
             )
             return null
         }
@@ -916,7 +916,7 @@ internal object DesktopSourceFormats {
             parsed.protocol.name.lowercase() !in setOf("http", "https")
         ) {
             return@withContext Result.success(
-                DesktopDetectedFormat.Unsupported(DesktopStrings["d_addon_err_bad_address", "That is not a web address Laya can open"]),
+                DesktopDetectedFormat.Unsupported(DesktopStrings["d_addon_err_bad_address", "That is not a web address LoseMusic can open"]),
             )
         }
         val base = DesktopAddonClient.normalizeBase(url)
@@ -956,7 +956,7 @@ internal object DesktopSourceFormats {
             ?: return DesktopDetectedFormat.Unsupported(DesktopStrings["d_addon_err_not_json", "That address did not return JSON"])
         val obj = root as? JsonObject
             ?: return DesktopDetectedFormat.Unsupported(
-                DesktopStrings["d_addon_err_json_list", "That JSON is a list, and every format Laya reads is an object"],
+                DesktopStrings["d_addon_err_json_list", "That JSON is a list, and every format LoseMusic reads is an object"],
             )
 
         // A module index first: its marker is unmistakable and belongs to no other format.
@@ -981,7 +981,7 @@ internal object DesktopSourceFormats {
                 manifest.id.isBlank() ->
                     DesktopDetectedFormat.Unsupported(DesktopStrings["d_addon_err_no_id", "That JSON has no addon id, so it is not a manifest"])
                 !manifest.isPlayable -> DesktopDetectedFormat.Unsupported(
-                    DesktopStrings.format("d_addon_err_needs_search", manifest.resources.joinToString(", "), fallback = "This addon declares %1\$s — Laya needs search"),
+                    DesktopStrings.format("d_addon_err_needs_search", manifest.resources.joinToString(", "), fallback = "This addon declares %1\$s — LoseMusic needs search"),
                 )
                 else -> DesktopDetectedFormat.Addon(manifest, DesktopAddonClient.normalizeBase(url))
             }
@@ -990,7 +990,7 @@ internal object DesktopSourceFormats {
         val listKey = obj.entries.firstOrNull { it.value is JsonArray && (it.value as JsonArray).isNotEmpty() }?.key
         if (listKey != null) {
             return DesktopDetectedFormat.Unsupported(
-                DesktopStrings.format("d_addon_err_unknown_list", listKey, fallback = "That JSON lists “%1\$s”, which is not a format Laya reads"),
+                DesktopStrings.format("d_addon_err_unknown_list", listKey, fallback = "That JSON lists “%1\$s”, which is not a format LoseMusic reads"),
             )
         }
         val keys = obj.keys.take(4).joinToString(", ").ifBlank { "nothing" }

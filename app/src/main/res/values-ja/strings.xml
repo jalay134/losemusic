@@ -700,7 +700,7 @@
     <string name="listen_together_code">パーティーコード</string>
     <string name="listen_together_code_footer">読み上げるか送ってください。O と I は使われないので、「オー」は必ずゼロです。</string>
     <string name="copy_code">コードをコピー</string>
-    <string name="listen_together_share_text">Laya で一緒に聴こう — パーティーコード %1$s</string>
+    <string name="listen_together_share_text">LoseMusic で一緒に聴こう — パーティーコード %1$s</string>
     <string name="listen_together_now_playing">再生中</string>
     <string name="listen_together_nothing_playing">まだ何も再生していません</string>
     <string name="listen_together_listening">参加中 · %1$d / %2$d</string>
@@ -913,9 +913,9 @@
 
     <string name="add_addon">アドオンを追加</string>
 
-    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを Laya に指定します</string>
+    <string name="add_addon_detail">ホストしているかリンクを受け取ったアドオン サーバーを LoseMusic に指定します</string>
 
-    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。Laya が検索および再生できる曲を読み取ります。</string>
+    <string name="addon_url_description">アドオンの URL（ルートまたは manifest.json）を貼り付けます。LoseMusic が検索および再生できる曲を読み取ります。</string>
 
     <string name="automix_mode_balanced">バランス</string>
 
@@ -990,7 +990,7 @@
 
     <string name="source_skipped_by_quality">%1$s では使用されていません · 音質は %2$s に設定されています</string>
 
-    <string name="source_unrecognised">Laya はそのリンクを認識できませんでした</string>
+    <string name="source_unrecognised">LoseMusic はそのリンクを認識できませんでした</string>
 
     <string name="start_radio">ラジオを開始</string>
 
@@ -1017,7 +1017,7 @@
 
     <string name="auto_login_title">スマートフォンで YouTube にログイン</string>
 
-    <string name="auto_login_subtitle">スマートフォンで Laya を開いてログインしてください</string>
+    <string name="auto_login_subtitle">スマートフォンで LoseMusic を開いてログインしてください</string>
 
     <string name="auto_empty_recents_title">最近の曲はありません</string>
 
@@ -1053,7 +1053,7 @@
     <string name="smart_version_alignment">スマート音声同期</string>
     <string name="smart_version_alignment_subtitle">波形を解析して、対応する再生位置を正確に合わせます</string>
 
-    <string name="equalizer_footer">システムに渡される前に、Laya 内で音を整えます。</string>
+    <string name="equalizer_footer">システムに渡される前に、LoseMusic 内で音を整えます。</string>
 
     <string name="equalizer_dynamic">ダイナミック</string>
 
@@ -1096,7 +1096,7 @@
 
     <string name="system_equalizer_subtitle">お使いのデバイス標準のパネル</string>
 
-    <string name="system_equalizer_footer">Laya の処理後に、オーディオセッション全体に適用されます。両方を使うと、両方が適用されます。</string>
+    <string name="system_equalizer_footer">LoseMusic の処理後に、オーディオセッション全体に適用されます。両方を使うと、両方が適用されます。</string>
 
     <string name="eq_preset_flat">フラット</string>
 
@@ -1298,7 +1298,7 @@
     <string name="search_addons_none">有効なアドオンがありません。設定 → ソースで追加してください。</string>
     <string name="app_icon">アプリアイコン</string>
     <string name="app_icon_default">デフォルト</string>
-    <string name="app_icon_game_booster_note">Samsung Game Booster のポップアップアプリに Laya が表示されるのは、デフォルトのアイコンを選んでいるときだけです。</string>
+    <string name="app_icon_game_booster_note">Samsung Game Booster のポップアップアプリに LoseMusic が表示されるのは、デフォルトのアイコンを選んでいるときだけです。</string>
     <string name="show_queue_history">キューの履歴を表示</string>
     <string name="show_queue_history_subtitle">キューの「再生中」の上に、再生済みの曲を最大25曲表示します</string>
     <string name="not_enough_this_week">今週もう少し曲を再生するとReplayが解放されます。</string>
@@ -1310,7 +1310,7 @@
     <string name="replay_period_monthly">月間</string>
     <string name="replay_period_yearly">年間</string>
     <string name="replay_period_lifetime">全期間</string>
-    <string name="onboarding_title">数百万曲を Laya でストリーミング</string>
+    <string name="onboarding_title">数百万曲を LoseMusic でストリーミング</string>
     <string name="onboarding_name_prompt">どうお呼びしましょうか?</string>
     <string name="onboarding_name_hint">あなたの名前</string>
     <string name="onboarding_name_footer">いっしょに聴くを使うと、友だちにこの名前が表示されます。あとから設定で変更できます。</string>
@@ -1320,7 +1320,7 @@
     <string name="onboarding_sign_in_google">Googleでログイン</string>
     <string name="onboarding_skip_sign_in">ログインをスキップ</string>
     <string name="onboarding_back">戻る</string>
-    <string name="wear_os_section">Wear OS 向け Laya</string>
+    <string name="wear_os_section">Wear OS 向け LoseMusic</string>
     <string name="wear_os_page_title">Wear OS</string>
     <string name="wear_os_your_watches">お使いのウォッチ</string>
     <string name="wear_os_value_none">ウォッチなし</string>
@@ -1330,7 +1330,7 @@
     <string name="wear_os_no_watch">接続されたウォッチがありません</string>
     <string name="wear_os_no_watch_subtitle">まず、ウォッチのコンパニオンアプリで Wear OS ウォッチをこのスマートフォンとペア設定してください。</string>
     <string name="wear_os_checking">確認中…</string>
-    <string name="wear_os_not_installed">このウォッチには Laya がインストールされていません</string>
+    <string name="wear_os_not_installed">このウォッチには LoseMusic がインストールされていません</string>
     <string name="wear_os_up_to_date">最新 · %1$s</string>
     <string name="wear_os_update_available">アップデートあり</string>
     <string name="wear_os_unknown">インストール済み · バージョンを確認できませんでした</string>
@@ -1347,7 +1347,7 @@
     <string name="wear_os_searching">Wi-Fi でウォッチを検索中…</string>
     <string name="wear_os_found">ウォッチが見つかりました</string>
     <string name="wear_os_pairing">ペア設定中…</string>
-    <string name="wear_os_installing">ウォッチに Laya をインストール中…</string>
+    <string name="wear_os_installing">ウォッチに LoseMusic をインストール中…</string>
     <string name="wear_os_installed">インストールしました。ワイヤレスデバッグはオフに戻して構いません。</string>
     <string name="wear_os_failed">うまくいきませんでした（%1$s）。コードを確認してもう一度お試しください。</string>
     <string name="wear_os_unsupported">ウォッチへのインストールには、このスマートフォンが Android 11 以降である必要があります。</string>

@@ -4,22 +4,22 @@
   "description": "LoseMusic (forked from Laya) with a toggle to disable YouTube streaming in Sources.",
   "iconURL": "https://raw.githubusercontent.com/jalay134/losemusic/main/assets/losemusic_icon.png",
   "website": "https://github.com/jalay134/losemusic",
-  "tintColor": "#00D8FF",
+  "tintColor": "#1DB954",
   "apps": [
     {
       "name": "LoseMusic",
       "bundleIdentifier": "com.losemusic.app",
       "developerName": "jalay134",
       "subtitle": "Lossless music streaming & download app",
-      "localizedDescription": "LoseMusic is an open-source lossless music player with an optional toggle to disable YouTube streaming in Sources.",
+      "localizedDescription": "LoseMusic is an open-source lossless music player with Spotify-inspired UI, Spotify recommendations, and an optional toggle to disable YouTube streaming in Sources.",
       "iconURL": "https://raw.githubusercontent.com/jalay134/losemusic/main/assets/losemusic_icon.png",
-      "tintColor": "#00D8FF",
+      "tintColor": "#1DB954",
       "versions": [
         {
-          "version": "1.10.1",
-          "date": "2026-12-24",
-          "localizedDescription": "Rebranded to LoseMusic and added a YouTube streaming toggle in Sources.",
-          "downloadURL": "https://github.com/jalay134/losemusic/releases/download/v1.10.1/LoseMusic-1.10.1-ios.ipa",
+          "version": "1.10.2",
+          "date": "2027-01-01",
+          "localizedDescription": "Spotify-inspired UI, Spotify recommendation engine (playing via addons/Tidal/Qobuz/JioSaavn/YT Music), complete LoseMusic rebrand with zero Laya logos or strings, and enhanced GitHub update popup with changelog.",
+          "downloadURL": "https://github.com/jalay134/losemusic/releases/download/v1.10.2/LoseMusic-1.10.2-ios.ipa",
           "size": 0
         }
       ],

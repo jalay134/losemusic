@@ -249,7 +249,7 @@
     <string name="tv_turn_on">オンにする</string>
     <string name="tv_unlove">お気に入りを解除</string>
     <string name="tv_up_next">次に再生</string>
-    <string name="tv_update_available_title">Laya %1$sが利用可能です</string>
+    <string name="tv_update_available_title">LoseMusic %1$sが利用可能です</string>
     <string name="tv_update_available_value">%1$sが利用可能</string>
     <string name="tv_update_downloaded">ダウンロードが完了しました。今すぐインストールを選択して更新してください。</string>
     <string name="tv_update_scan">スマートフォンでコードをスキャンして、GitHubからこのアップデートを入手します。</string>

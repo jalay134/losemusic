@@ -98,22 +98,13 @@ jobs:
       run: |
         v=$(grep -oP 'extra\["layaVersionName"\]\s*=\s*"\K[^"]+' build.gradle.kts)
         TAG="v$v"
-        {
-          echo "LoseMusic $v release."
-          echo ""
-          echo "### Changes"
-          echo "- Rebranded app name, launcher/adaptive/monochrome icons, notification icon, updater links, and share/replay branding to **LoseMusic**."
-          echo "- Added a toggle switch in **Sources** to disable YouTube Music streaming (enabled by default, persists across restarts). All other sources and non-streaming features remain unchanged."
-          echo "- Removed redirects to upstream Laya; in-app updates now point to \`jalay134/losemusic\`."
-          echo ""
-          echo "### Downloads"
-          echo "- **Android Phone:** \`LoseMusic-$v-android-arm64-v8a.apk\` (most modern phones) or \`LoseMusic-$v-android-universal.apk\` (all devices)"
-          echo "- **Android TV:** \`LoseMusic-$v-android-tv-universal.apk\` (or split ABI)"
-          echo "- **Wear OS:** \`LoseMusic-$v-wear-os.apk\` (also bundled in phone APKs)"
-          echo ""
-          echo "*Note: Signed with this repository's release key (different from upstream Laya). Uninstall any official Laya app first if Android reports a signature mismatch.*"
-        } > /tmp/release-notes.md
+        if [ -f CHANGELOG.md ]; then
+          cp CHANGELOG.md /tmp/release-notes.md
+        else
+          echo "LoseMusic $v release." > /tmp/release-notes.md
+        fi
         if gh release view "$TAG" >/dev/null 2>&1; then
+          gh release edit "$TAG" --notes-file /tmp/release-notes.md
           gh release upload "$TAG" release-apks/*.apk --clobber
         else
           gh release create "$TAG" --target "${{ github.sha }}" \

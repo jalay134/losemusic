@@ -1996,6 +1996,9 @@ fun SettingsScreen(
                 val linksTitle = stringResource(Res.string.open_supported_links)
                 row(linksTitle, "links", "open by default", "youtube", "spotify", "share") { linksRow() }
             }
+            host.checkForUpdatesRow?.let { updateRow ->
+                row("Check for updates", "update", "changelog", "github", "version", "release") { updateRow() }
+            }
         }
 
         // Read after every group above has had its turn at the query, which is

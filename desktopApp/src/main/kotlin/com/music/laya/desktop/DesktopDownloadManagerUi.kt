@@ -231,7 +231,7 @@ private fun DownloadRow(item: DesktopDownloadItem) {
                         },
                     )
                 }
-                DesktopDownloadState.Done -> RowStatus(DesktopStrings["saved_to_laya_folder", "Saved to Music/Laya"])
+                DesktopDownloadState.Done -> RowStatus(DesktopStrings["saved_to_laya_folder", "Saved to Music/LoseMusic"])
                 is DesktopDownloadState.Failed -> RowStatus(state.reason, DesktopDestructive)
             }
         }
